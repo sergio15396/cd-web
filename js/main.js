@@ -1,6 +1,3 @@
-import { MONSTERS } from './monsters.js';
-
-const bySlug = Object.fromEntries(MONSTERS.map((m) => [m.slug, m]));
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Menú móvil ---------- */
@@ -86,111 +83,20 @@ if (bestiary && !reduceMotion()) {
   }, { threshold: 0.25 }).observe(bestiary);
 }
 
-/* ---------- Tirada de prueba ---------- */
-const form = document.getElementById('roller');
-const els = {
-  monster: document.getElementById('monster'),
-  bonus: document.getElementById('bonus'),
-  card: document.getElementById('roller-card'),
-  target: document.getElementById('target'),
-  odds: document.getElementById('odds'),
-  roll: document.getElementById('roll'),
-  result: document.getElementById('result'),
-  dice: [...document.querySelectorAll('.die3d')],
-};
-const opName = { runner: 'Runner', hacker: 'Hacker', exop: 'Ex-Op' };
-
-function state() {
-  const op = form.elements.op.value;
-  const m = bySlug[els.monster.value];
-  const bonus = Math.max(0, Math.min(6, parseInt(els.bonus.value, 10) || 0));
-  return { op, m, bonus, target: m[op] };
-}
-// P(2d6 + bonus ≥ objetivo), contando las 36 combinaciones
-function odds(target, bonus) {
-  let ok = 0;
-  for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b + bonus >= target) ok++;
-  return ok / 36;
-}
-const pct = (x) => `${Math.round(x * 100)} %`;
-
-function update() {
-  const { op, m, bonus, target } = state();
-  els.card.src = `img/cartas/n${m.level}-${m.slug}.webp`;
-  els.card.alt = `Carta de ${m.name}`;
-  els.target.textContent = target;
-  form.dataset.op = op;
-  els.odds.innerHTML = `Probabilidad de victoria: <span class="num">${pct(odds(target, bonus))}</span>`;
-}
-
-// Giro que deja de frente cada cara (rotateX, rotateY), con una ligera inclinación para que se vea el cubo
-const FACE = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
-function throwDie(el, v) {
-  const n = (Number(el.dataset.turns) || 0) + 2;
-  el.dataset.turns = n;
-  el.dataset.v = v;
-  const [x, y] = FACE[v];
-  const cube = el.querySelector('.cube');
-  cube.style.setProperty('--rx', `${x - 14 + 360 * n}deg`);
-  cube.style.setProperty('--ry', `${y + 18 + 360 * n}deg`);
-}
-
-function roll() {
-  const { op, m, bonus, target } = state();
-  const d = () => 1 + Math.floor(Math.random() * 6);
-  const a = d(), b = d(), total = a + b + bonus;
-  const [dA, dB, dPen] = els.dice;
-  throwDie(dA, a);
-  throwDie(dB, b);
-  const rows = document.querySelectorAll('#penalty tbody tr');
-  rows.forEach((r) => r.classList.remove('is-hit'));
-  const sum = bonus ? `${a} + ${b} + ${bonus} = ${total}` : `${a} + ${b} = ${total}`;
-  dA.setAttribute('aria-label', `Primer dado: ${a}`);
-  dB.setAttribute('aria-label', `Segundo dado: ${b}`);
-  if (total >= target) {
-    dPen.setAttribute('data-idle', '');
-    dPen.setAttribute('aria-label', 'Dado de penalización: no se lanza');
-    els.result.textContent = `${sum}, frente a ${target}. Victoria: ${opName[op]} se lleva un tesoro y la sala de ${m.name} queda limpia.`;
-    form.dataset.outcome = 'win';
-  } else {
-    const pen = d();
-    dPen.removeAttribute('data-idle');
-    throwDie(dPen, pen);
-    dPen.setAttribute('aria-label', `Dado de penalización: ${pen}`);
-    const row = [...rows].find((r) => { const [lo, hi] = r.dataset.range.split('-').map(Number); return pen >= lo && pen <= hi; });
-    row?.classList.add('is-hit');
-    const what = pen <= 3 ? 'herida grave, pierdes el 10 % de tus créditos' : pen <= 5 ? 'herida leve, pierdes el 5 %' : 'escapas sin perder nada';
-    els.result.textContent = `${sum}, frente a ${target}. Derrota. Penalización: ${pen}, ${what}. Retrocedes una casilla.`;
-    form.dataset.outcome = 'lose';
-  }
-}
-
-if (form) {
-  els.dice[2].setAttribute('data-idle', '');
-  form.addEventListener('change', update);
-  els.bonus.addEventListener('input', update);
-  els.roll.addEventListener('click', roll);
-
-  // Pulsar una carta de monstruo la lleva a la tirada
-  document.querySelectorAll('[data-monster]').forEach((btn) => btn.addEventListener('click', () => {
-    els.monster.value = btn.dataset.monster;
-    update();
-    form.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
-    els.roll.focus({ preventScroll: true });
-  }));
-  update();
-}
-
 filterMonstersByLevel(1, false);
 
 /* ---------- Movimiento de la página ---------- */
-// Revelado al entrar en pantalla, una vez por bloque
-const revealIO = new IntersectionObserver((entries) => entries.forEach((e) => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add('is-in');
-  revealIO.unobserve(e.target);
-}), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-document.querySelectorAll('[data-reveal]').forEach((el) => (reduceMotion() ? el.classList.add('is-in') : revealIO.observe(el)));
+// Las animaciones ligadas al scroll van en CSS (animation-timeline). Donde el navegador no las soporta,
+// los títulos y bloques marcados se revelan una vez al entrar en pantalla.
+const scrollDriven = CSS.supports('animation-timeline: view()');
+if (!scrollDriven && !reduceMotion()) {
+  const revealIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('is-in');
+    revealIO.unobserve(e.target);
+  }), { threshold: 0.15 });
+  document.querySelectorAll('[data-wipe], .op__art, .steps li, .monster, .mecanicas__board, .fan, .combate__visual, .penalty-col, .pvp__stakes > div').forEach((el) => { el.classList.add('will-reveal'); revealIO.observe(el); });
+}
 
 // Cifras del recorrido que cuentan hasta su valor al aparecer
 const countIO = new IntersectionObserver((entries) => entries.forEach((e) => {

@@ -77,7 +77,7 @@ function init() {
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
   scene.add(sun);
-  const hallLight = new THREE.PointLight(C.cyan.getHex(), 8, 8, 1.6);
+  const hallLight = new THREE.PointLight(C.hall.getHex(), 4, 7, 1.8);
   hallLight.position.set(2.5, 2.4, 0.6);
   scene.add(hallLight);
   const roomLight = new THREE.PointLight(C.r.getHex(), 0, 9, 1.4);
