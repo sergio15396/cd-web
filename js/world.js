@@ -7,7 +7,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MAP, ROOMS, ROOM_WALLS, DOORS } from './map.js';
+import { MAP, ROOMS, DOORS, WALL_RES, WALL_RECTS } from './map.js';
+import { wallSide, wallGlow, wallTop, floorTile, groundGrid, skyTexture } from './textures.js';
 import { buildOperative } from './operatives3d.js';
 
 const section = document.querySelector('[data-world]');
@@ -57,8 +58,10 @@ function init() {
   };
 
   const scene = new THREE.Scene();
-  scene.background = C.paper.clone();
-  scene.fog = new THREE.FogExp2(C.paper.getHex(), 0.016);
+  // Cielo en degradado y niebla del color del horizonte: el fondo deja de ser un negro plano
+  const horizon = C.paper.clone().lerp(C.accent, 0.07);
+  scene.background = skyTexture(C.paper, horizon);
+  scene.fog = new THREE.FogExp2(horizon.getHex(), 0.02);
   // Reflejos suaves para el metal de las fichas
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
@@ -93,53 +96,87 @@ function init() {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
   const shadows = renderer.shadowMap.enabled;
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.82, metalness: 0.2 });
-  const blocks = MAP.flatMap((row, j) => [...row].map((ch, i) => [i, j, ch])).filter(([, , ch]) => ch === '#');
-  const floorsList = MAP.flatMap((row, j) => [...row].map((ch, i) => [i, j, ch])).filter(([, , ch]) => ch !== '#');
-
-  // Muros macizos: casillas negras del tablero
-  const walls = new THREE.InstancedMesh(box, wallMat, blocks.length);
-  blocks.forEach(([i, j], k) => {
-    const [x, z] = at(i, j);
-    walls.setMatrixAt(k, m4.compose(p.set(x, WALL_H / 2, z), q, s.set(1, WALL_H, 1)));
+  // ---------- Muros ----------
+  // Salen de los píxeles negros de la imagen del tablero, fusionados en rectángulos:
+  // bloques gruesos y bordes finos de sala vienen de la misma fuente y encajan exactos.
+  const wallMat = new THREE.MeshStandardMaterial({ color: C.wall, map: wallSide(), roughness: 0.62, metalness: 0.35, emissive: C.accent, emissiveMap: wallGlow(), emissiveIntensity: 0.9 });
+  const topMat = new THREE.MeshStandardMaterial({ color: C.wallTop, map: wallTop(), roughness: 0.55, metalness: 0.45 });
+  const R = WALL_RES, X0 = -W / 2, Z0 = -H / 2;
+  const rects = WALL_RECTS.map(([x, y, w, h]) => [X0 + x * R, Z0 + y * R, w * R, h * R]);
+  // Marco exterior del tablero
+  const F = 0.5;
+  rects.push([X0 - F, Z0 - F, W + 2 * F, F], [X0 - F, Z0 + H, W + 2 * F, F], [X0 - F, Z0, F, H], [X0 + W, Z0, F, H]);
+  const sides = { pos: [], nrm: [], uv: [], idx: [] }, tops = { pos: [], nrm: [], uv: [], idx: [] };
+  const quad = (b, pts, n, uvs) => {
+    const o = b.pos.length / 3;
+    pts.forEach((v) => b.pos.push(...v));
+    for (let k = 0; k < 4; k++) b.nrm.push(...n);
+    uvs.forEach((u) => b.uv.push(...u));
+    b.idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  };
+  rects.forEach(([x, z, w, d]) => {
+    const x1 = x + w, z1 = z + d, y = WALL_H;
+    // Techo: coordenadas de mundo, una placa por casilla
+    quad(tops, [[x, y, z1], [x1, y, z1], [x1, y, z], [x, y, z]], [0, 1, 0], [[x, -z1], [x1, -z1], [x1, -z], [x, -z]]);
+    // Caras laterales: u a lo largo del muro, v en altura (un panel por casilla)
+    quad(sides, [[x, 0, z1], [x1, 0, z1], [x1, y, z1], [x, y, z1]], [0, 0, 1], [[x, 0], [x1, 0], [x1, 1], [x, 1]]);
+    quad(sides, [[x1, 0, z], [x, 0, z], [x, y, z], [x1, y, z]], [0, 0, -1], [[-x1, 0], [-x, 0], [-x, 1], [-x1, 1]]);
+    quad(sides, [[x1, 0, z1], [x1, 0, z], [x1, y, z], [x1, y, z1]], [1, 0, 0], [[-z1, 0], [-z, 0], [-z, 1], [-z1, 1]]);
+    quad(sides, [[x, 0, z], [x, 0, z1], [x, y, z1], [x, y, z]], [-1, 0, 0], [[z, 0], [z1, 0], [z1, 1], [z, 1]]);
   });
-  walls.castShadow = walls.receiveShadow = shadows;
+  const toGeo = (b) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nrm, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+    g.setIndex(b.idx);
+    return g;
+  };
+  const wallMesh = new THREE.Mesh(toGeo(sides), wallMat);
+  const topMesh = new THREE.Mesh(toGeo(tops), topMat);
+  wallMesh.castShadow = wallMesh.receiveShadow = topMesh.castShadow = topMesh.receiveShadow = shadows;
+  scene.add(wallMesh, topMesh);
 
-  // Suelos: pasillos, Main Hall, salas grises y salas de nivel, cada casilla con su junta
-  const floorMat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.1 });
+  // ---------- Suelos ----------
+  // Pasillos, Main Hall, salas grises y salas de nivel: una baldosa por casilla
+  const floorsList = MAP.flatMap((row, j) => [...row].map((ch, i) => [i, j, ch])).filter(([, , ch]) => ch !== '#');
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTile(), roughness: 0.55, metalness: 0.25 });
   const floors = new THREE.InstancedMesh(box, floorMat, floorsList.length);
   floorsList.forEach(([i, j, ch], k) => {
     const [x, z] = at(i, j);
     const h = floorH(ch);
-    const gap = ch === '.' ? 0.97 : 0.94;
-    floors.setMatrixAt(k, m4.compose(p.set(x, h / 2, z), q, s.set(gap, h, gap)));
-    floors.setColorAt(k, ch === '.' ? C.corridor : ch === 'H' ? C.hall.clone().multiplyScalar(0.62) : ch === 'g' ? C.grey : C[ch].clone().multiplyScalar(0.45));
+    floors.setMatrixAt(k, m4.compose(p.set(x, h / 2, z), q, s.set(0.985, h, 0.985)));
+    floors.setColorAt(k, ch === '.' ? C.corridor : ch === 'H' ? C.hall.clone().multiplyScalar(0.7) : ch === 'g' ? C.grey : C[ch].clone().multiplyScalar(0.5));
   });
   floors.receiveShadow = shadows;
-  scene.add(walls, floors);
+  scene.add(floors);
 
-  // Paredes de sala: van por DENTRO de la casilla, con la cara exterior en el borde,
-  // así quedan enrasadas con los muros macizos y se cierran en las esquinas.
-  const T = 0.14;
-  const edgeWall = (i, j, side) => {
+  // Suelo exterior con rejilla, para que el tablero no flote en el vacío
+  const groundTex = groundGrid();
+  groundTex.repeat.set(120, 120);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: C.wall, map: groundTex, roughness: 0.9, metalness: 0.1 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.005;
+  ground.receiveShadow = shadows;
+  scene.add(ground);
+
+  // Polvo en suspensión: puntos fijos sobre el complejo, dan profundidad al aire
+  const dust = new Float32Array(900 * 3);
+  for (let k = 0; k < 900; k++) dust.set([(Math.random() - 0.5) * 80, 0.6 + Math.random() * 14, (Math.random() - 0.5) * 60], k * 3);
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dust, 3));
+  scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: C.hall, size: 0.05, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })));
+
+  // Accesos: el hueco de la puerta lleva un umbral luminoso del color del nivel, sobre el borde de la sala
+  const edge = (i, j, side) => {
     const [x, z] = at(i, j);
-    const o = 0.5 - T / 2;
-    return side === 0 ? [x - o, z, T, 1] : side === 1 ? [x + o, z, T, 1] : side === 2 ? [x, z - o, 1, T] : [x, z + o, 1, T];
+    return side === 0 ? [x - 0.5, z, true] : side === 1 ? [x + 0.5, z, true] : side === 2 ? [x, z - 0.5, false] : [x, z + 0.5, false];
   };
-  const roomWalls = new THREE.InstancedMesh(box, wallMat, ROOM_WALLS.length);
-  ROOM_WALLS.forEach(([i, j, side], k) => {
-    const [x, z, sx, sz] = edgeWall(i, j, side);
-    roomWalls.setMatrixAt(k, m4.compose(p.set(x, WALL_H / 2, z), q, s.set(sx, WALL_H, sz)));
-  });
-  roomWalls.castShadow = roomWalls.receiveShadow = shadows;
-  scene.add(roomWalls);
-
-  // Accesos: el hueco de la puerta lleva un umbral luminoso del color del nivel
   const doorMat = new THREE.MeshBasicMaterial({ toneMapped: false });
   const doors = new THREE.InstancedMesh(box, doorMat, DOORS.length);
   DOORS.forEach(([i, j, side, level], k) => {
-    const [x, z, sx, sz] = edgeWall(i, j, side);
-    doors.setMatrixAt(k, m4.compose(p.set(x, FLOOR.room + 0.02, z), q, s.set(sx === T ? 0.08 : 0.8, 0.03, sz === T ? 0.08 : 0.8)));
+    const [x, z, vertical] = edge(i, j, side);
+    doors.setMatrixAt(k, m4.compose(p.set(x, FLOOR.room + 0.02, z), q, vertical ? s.set(0.1, 0.03, 0.8) : s.set(0.8, 0.03, 0.1)));
     doors.setColorAt(k, C['rmytpb'[level - 1]].clone().multiplyScalar(2.2)); // por encima de 1 para que brille
   });
   scene.add(doors);
@@ -215,7 +252,9 @@ function init() {
   });
 
   // ---------- Postprocesado: el brillo de umbrales, visores y la carta ----------
-  const composer = new EffectComposer(renderer);
+  // Antialiasing: el render intermedio del postprocesado lleva MSAA (sin él salen dientes de sierra)
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.7, 0.45, 0.88);
   composer.addPass(bloom);
