@@ -152,45 +152,28 @@
     <!-- Combate -->
     <section class="combate" id="combate">
       <div class="container combate__grid">
-        <figure class="combate__visual">
+        <div class="combate__visual">
           <img class="combate__card" src="img/cartas/n1-aegis.webp" alt="Carta de Aegis: tirada 4 para Runner, 4 para Hacker y 5 para Ex-Op" width="560" height="840" loading="lazy" decoding="async">
-          <figcaption>Aegis, nivel 1: azul Runner, verde Hacker, morado Ex-Op.</figcaption>
-        </figure>
-        <div class="combate__text">
-          <h2 data-decode>Dos dados contra la carta</h2>
-          <p class="combate__lead">Cada monstruo trae en su carta la tirada que debe alcanzar cada operativo.</p>
-          <ol class="steps">
-            <li>
-              <span class="steps__art" aria-hidden="true"><span class="chip chip--runner">4</span><span class="chip chip--hacker">4</span><span class="chip chip--exop">5</span></span>
-              <h3>Busca tu cifra</h3><p>En la carta, la de tu color.</p>
-            </li>
-            <li>
-              <span class="steps__art"><span class="pipface " aria-hidden="true"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="pipface " aria-hidden="true"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span></span>
-              <h3>Lanza dos dados</h3><p>Suma tus bonificadores de tesoro.</p>
-            </li>
-            <li>
-              <span class="steps__art steps__art--sum" aria-hidden="true">7 <span>≥</span> 4</span>
-              <h3>Iguala o supera</h3><p>Tesoro para ti y sala limpia.</p>
-            </li>
-            <li>
-              <span class="steps__art"><span class="pipface pipface--red" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span></span>
-              <h3>Si te quedas corto</h3><p>Dado de penalización y retrocedes una casilla.</p>
-            </li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="container penalty-row">
-        <div class="roll-demo">
-        <div class="dice dice--deco" aria-hidden="true">
+          <div class="roll-demo">
+            <div class="dice dice--deco" aria-hidden="true">
           <div class="die3d die--a" data-v="3"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
           <div class="die3d die--b" data-v="4"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
           <div class="die3d die--pen" data-v="5"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
         </div>
-        <p class="roll-line" aria-hidden="true">&nbsp;</p>
+            <p class="roll-line" aria-hidden="true">&nbsp;</p>
+          </div>
         </div>
-        <div class="penalty-col">
-          <h3 class="penalty__title" id="penalty-title">Penalización por derrota</h3>
+        <div class="combate__text">
+          <h2 data-decode>Dos dados contra la carta</h2>
+          <p class="combate__lead">Cada monstruo trae en su carta la tirada de cada operativo: cifra azul para el Runner, verde para el Hacker y morada para el Ex-Op.</p>
+          <ol class="steps">
+            <li><span class="steps__n">01</span><h3>Busca tu cifra</h3><p>En la carta, la de tu color.</p></li>
+            <li><span class="steps__n">02</span><h3>Lanza dos dados</h3><p>Suma tus bonificadores de tesoro.</p></li>
+            <li><span class="steps__n">03</span><h3>Iguala o supera</h3><p>Tesoro para ti y sala limpia.</p></li>
+            <li><span class="steps__n">04</span><h3>Si te quedas corto</h3><p>Dado de penalización y retrocedes una casilla.</p></li>
+          </ol>
+          <div class="penalty-col">
+            <h3 class="penalty__title" id="penalty-title">Penalización por derrota</h3>
           <table class="penalty" aria-labelledby="penalty-title">
             <thead><tr><th scope="col">Dado</th><th scope="col">Penalización</th><th scope="col">Pérdida</th></tr></thead>
             <tbody>
@@ -200,6 +183,7 @@
             </tbody>
           </table>
           <p class="note">La carta queda revelada: otro jugador puede vencerla y llevarse el botín.</p>
+          </div>
         </div>
       </div>
 
