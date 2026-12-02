@@ -57,6 +57,8 @@ const opTabs = picker && tabs(picker, (tab) => decode(document.getElementById(ta
 const ruleTabs = document.querySelector('.rules__tabs');
 if (ruleTabs) tabs(ruleTabs);
 
+const DIFFICULTY = ['baja', 'baja-media', 'media', 'media-alta', 'alta', 'muy alta'];
+
 /* ---------- Monstruos por nivel: las cartas se revelan al cambiar de nivel ---------- */
 function filterMonstersByLevel(level, animate = true) {
   const shown = [];
@@ -74,7 +76,7 @@ function filterMonstersByLevel(level, animate = true) {
       const sec = document.getElementById('monstruos');
       sec.dataset.level = level;
       sec.querySelector('.deck__code').textContent = `M-0${level}`;
-      sec.querySelector('.deck__label').textContent = `Dificultad ${tab.querySelector('small').textContent.toLowerCase()}`;
+      sec.querySelector('.deck__label').textContent = `Dificultad ${DIFFICULTY[level - 1]}`;
     }
   });
   shown.forEach((card) => { card.classList.remove('is-flipped'); card.querySelector('.monster__card').setAttribute('aria-pressed', 'false'); });
@@ -107,6 +109,8 @@ filterMonstersByLevel(1, false);
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>_';
 function decode(el) {
   if (!el || reduceMotion()) return;
+  // Titulares con líneas fijas: se decodifica cada línea por separado para no perder los cortes
+  if (el.children.length) { if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.textContent); [...el.children].forEach((c) => { c.setAttribute('aria-hidden', 'true'); decode(c); }); return; }
   const final = el.dataset.text || (el.dataset.text = el.textContent);
   if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', final);
   const t0 = performance.now(), dur = 650 + final.length * 18;

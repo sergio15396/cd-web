@@ -88,7 +88,6 @@
     </section>
 
 
-    <div class="ticker ticker--a" aria-hidden="true"><div class="ticker__row"><span>Explora</span> <span>Combate</span> <span>Saquea</span> <span>Escapa</span> <span>Explora</span> <span>Combate</span> <span>Saquea</span> <span>Escapa</span> <span>Explora</span> <span>Combate</span> <span>Saquea</span> <span>Escapa</span></div></div>
 
     <!-- Operativos: selector -->
     <section class="operativos" id="operativos">
@@ -161,10 +160,22 @@
           <h2 data-decode>Dos dados contra la carta</h2>
           <p class="combate__lead">Cada monstruo trae en su carta la tirada que debe alcanzar cada operativo.</p>
           <ol class="steps">
-            <li><h3>Busca tu cifra</h3><p>En la carta, la de tu color.</p></li>
-            <li><h3>Lanza 2d6</h3><p>Suma tus bonificadores de tesoro.</p></li>
-            <li><h3>Iguala o supera</h3><p>Tesoro para ti y sala limpia.</p></li>
-            <li><h3>Si te quedas corto</h3><p>Dado de penalización y retrocedes una casilla.</p></li>
+            <li>
+              <span class="steps__art" aria-hidden="true"><span class="chip chip--runner">4</span><span class="chip chip--hacker">4</span><span class="chip chip--exop">5</span></span>
+              <h3>Busca tu cifra</h3><p>En la carta, la de tu color.</p>
+            </li>
+            <li>
+              <span class="steps__art"><span class="pipface " aria-hidden="true"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="pipface " aria-hidden="true"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span></span>
+              <h3>Lanza dos dados</h3><p>Suma tus bonificadores de tesoro.</p>
+            </li>
+            <li>
+              <span class="steps__art steps__art--sum" aria-hidden="true">7 <span>≥</span> 4</span>
+              <h3>Iguala o supera</h3><p>Tesoro para ti y sala limpia.</p>
+            </li>
+            <li>
+              <span class="steps__art"><span class="pipface pipface--red" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span></span>
+              <h3>Si te quedas corto</h3><p>Dado de penalización y retrocedes una casilla.</p>
+            </li>
           </ol>
         </div>
       </div>
@@ -205,21 +216,20 @@
     </section>
 
 
-    <div class="ticker ticker--b" aria-hidden="true"><div class="ticker__row"><span>Nivel 1</span> <span>Nivel 2</span> <span>Nivel 3</span> <span>Nivel 4</span> <span>Nivel 5</span> <span>Nivel 6</span> <span>Nivel 1</span> <span>Nivel 2</span> <span>Nivel 3</span> <span>Nivel 4</span> <span>Nivel 5</span> <span>Nivel 6</span> <span>Nivel 1</span> <span>Nivel 2</span> <span>Nivel 3</span> <span>Nivel 4</span> <span>Nivel 5</span> <span>Nivel 6</span></div></div>
 
     <!-- Monstruos -->
     <section class="monstruos" id="monstruos" data-level="1">
       <div class="container monstruos__grid">
         <div class="monstruos__side">
-          <h2 data-decode>24 monstruos, 6 niveles</h2>
+          <h2 data-decode class="nowrap-lines"><span>24 monstruos,</span> <span>6 niveles</span></h2>
           <p>Elige un nivel. Pulsa una carta para darle la vuelta.</p>
           <div class="levels" role="tablist" aria-label="Nivel de dificultad">
-            <button type="button" role="tab" class="level" data-level="1" aria-selected="true" onclick="filterMonstersByLevel(1)"><img src="img/cartas/n1-back.webp" alt="" width="560" height="840"><span>Nivel 1</span><small>Baja</small></button>
-            <button type="button" role="tab" class="level" data-level="2" aria-selected="false" onclick="filterMonstersByLevel(2)"><img src="img/cartas/n2-back.webp" alt="" width="560" height="840"><span>Nivel 2</span><small>Baja-media</small></button>
-            <button type="button" role="tab" class="level" data-level="3" aria-selected="false" onclick="filterMonstersByLevel(3)"><img src="img/cartas/n3-back.webp" alt="" width="560" height="840"><span>Nivel 3</span><small>Media</small></button>
-            <button type="button" role="tab" class="level" data-level="4" aria-selected="false" onclick="filterMonstersByLevel(4)"><img src="img/cartas/n4-back.webp" alt="" width="560" height="840"><span>Nivel 4</span><small>Media-alta</small></button>
-            <button type="button" role="tab" class="level" data-level="5" aria-selected="false" onclick="filterMonstersByLevel(5)"><img src="img/cartas/n5-back.webp" alt="" width="560" height="840"><span>Nivel 5</span><small>Alta</small></button>
-            <button type="button" role="tab" class="level" data-level="6" aria-selected="false" onclick="filterMonstersByLevel(6)"><img src="img/cartas/n6-back.webp" alt="" width="560" height="840"><span>Nivel 6</span><small>Muy alta</small></button>
+            <button type="button" role="tab" class="level" data-level="1" aria-selected="true" onclick="filterMonstersByLevel(1)"><img src="img/cartas/n1-back.webp" alt="" width="560" height="840"><span>Nivel 1</span></button>
+            <button type="button" role="tab" class="level" data-level="2" aria-selected="false" onclick="filterMonstersByLevel(2)"><img src="img/cartas/n2-back.webp" alt="" width="560" height="840"><span>Nivel 2</span></button>
+            <button type="button" role="tab" class="level" data-level="3" aria-selected="false" onclick="filterMonstersByLevel(3)"><img src="img/cartas/n3-back.webp" alt="" width="560" height="840"><span>Nivel 3</span></button>
+            <button type="button" role="tab" class="level" data-level="4" aria-selected="false" onclick="filterMonstersByLevel(4)"><img src="img/cartas/n4-back.webp" alt="" width="560" height="840"><span>Nivel 4</span></button>
+            <button type="button" role="tab" class="level" data-level="5" aria-selected="false" onclick="filterMonstersByLevel(5)"><img src="img/cartas/n5-back.webp" alt="" width="560" height="840"><span>Nivel 5</span></button>
+            <button type="button" role="tab" class="level" data-level="6" aria-selected="false" onclick="filterMonstersByLevel(6)"><img src="img/cartas/n6-back.webp" alt="" width="560" height="840"><span>Nivel 6</span></button>
         </div>
           <div class="deck" aria-hidden="true">
             <span class="deck__code">M-01</span>
@@ -549,7 +559,6 @@
 
   <footer class="footer">
     <div class="container footer__grid">
-      <p class="wordmark wordmark--footer">CyberDungeon</p>
       <p class="footer__team">Un juego de Juan Martín y Sergio Reyes.</p>
       <ul class="footer__links">
         <li><a href="https://discord.gg/PRdCMQRft2" target="_blank" rel="noopener noreferrer">

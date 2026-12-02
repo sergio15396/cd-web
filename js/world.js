@@ -69,7 +69,13 @@ function init() {
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 260);
+
+  // El complejo es la planta LIFT de un edificio: debajo hay plantas con su acceso a la calle
+  const LIFT = 2;
+  const complex = new THREE.Group();
+  complex.position.y = LIFT;
+  scene.add(complex);
 
   // ---------- Luz ----------
   scene.add(new THREE.HemisphereLight(0xffffff, C.paper.getHex(), 0.75));
@@ -83,9 +89,9 @@ function init() {
   scene.add(sun);
   const hallLight = new THREE.PointLight(C.hall.getHex(), 4, 7, 1.8);
   hallLight.position.set(2.5, 2.4, 0.6);
-  scene.add(hallLight);
+  complex.add(hallLight);
   const roomLight = new THREE.PointLight(C.r.getHex(), 0, 9, 1.4);
-  scene.add(roomLight);
+  complex.add(roomLight);
 
   // ---------- Tablero ----------
   // Rejilla de 1 unidad por casilla. Todo lo que es muro mide WALL_H, como si encima hubiera otro piso.
@@ -138,7 +144,7 @@ function init() {
   const wallMesh = new THREE.Mesh(toGeo(sides), wallMat);
   const topMesh = new THREE.Mesh(toGeo(tops), topMat);
   wallMesh.castShadow = wallMesh.receiveShadow = topMesh.castShadow = topMesh.receiveShadow = shadows;
-  scene.add(wallMesh, topMesh);
+  complex.add(wallMesh, topMesh);
 
   // ---------- Suelos ----------
   // Pasillos, Main Hall, salas grises y salas de nivel: una baldosa por casilla
@@ -152,11 +158,11 @@ function init() {
     floors.setColorAt(k, ch === '.' ? C.corridor : ch === 'H' ? C.hall.clone().multiplyScalar(0.7) : ch === 'g' ? C.grey : C[ch].clone().multiplyScalar(0.5));
   });
   floors.receiveShadow = shadows;
-  scene.add(floors);
+  complex.add(floors);
 
   // La ciudad a la misma escala: el complejo es un edificio más, con su acera y avenidas alrededor
   const sideTiles = floorTile();
-  const city = buildCity({ C, board: [W / 2 + 0.5 + 2.5, H / 2 + 0.5 + 2.5], tiles: sideTiles, small: small.matches });
+  const city = buildCity({ C, board: [W / 2 + 0.5 + 2.5, H / 2 + 0.5 + 2.5], podium: [W / 2 + 0.5, H / 2 + 0.5, LIFT], tiles: sideTiles, small: small.matches });
   scene.add(city.group);
 
 
@@ -172,7 +178,7 @@ function init() {
     doors.setMatrixAt(k, m4.compose(p.set(x, FLOOR.room + 0.02, z), q, vertical ? s.set(0.1, 0.03, 0.8) : s.set(0.8, 0.03, 0.1)));
     doors.setColorAt(k, C['rmytpb'[level - 1]].clone().multiplyScalar(2.2)); // por encima de 1 para que brille
   });
-  scene.add(doors);
+  complex.add(doors);
 
   // ---------- Cartas ----------
   const loader = new THREE.TextureLoader();
@@ -198,7 +204,7 @@ function init() {
       const [x, z] = centre(r);
       mesh.setMatrixAt(k, m4.compose(p.set(x, CARD_Y, z), qFlat(r), s.set(1, 1, 1)));
     });
-    scene.add(mesh);
+    complex.add(mesh);
   }
 
   // La carta que se revela: se levanta del centro de su sala, gira y muestra a Aegis
@@ -212,7 +218,7 @@ function init() {
   cardFrame.position.z = 0.006;
   card.add(back, front, cardFrame);
   const [cx, cz] = centre(REVEAL);
-  scene.add(card);
+  complex.add(card);
   const qStart = qFlat(REVEAL);
   const qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0));
   roomLight.position.set(cx, 2.4, cz + 1.8);
@@ -230,7 +236,7 @@ function init() {
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), glowMat);
   glow.rotation.x = -Math.PI / 2;
   glow.position.set(cx, FLOOR.room + 0.03, cz);
-  scene.add(glow);
+  complex.add(glow);
 
   // ---------- Operativos ----------
   // Miniaturas modeladas: Runner (casco con aletas, bufanda y hoja), Hacker (capucha, visor y pantalla holográfica),
@@ -242,7 +248,7 @@ function init() {
     fig.position.set(fx, FLOOR.H, fz);
     fig.rotation.y = -0.35;
     fig.scale.setScalar(1.25); // peana de 0,46 de radio: cabe dentro de la casilla
-    scene.add(fig);
+    complex.add(fig);
     return fig;
   });
 
@@ -257,7 +263,7 @@ function init() {
 
   // ---------- Ruta de cámara ----------
   // Un punto de control por parada (0, 2, 3 y 5); el scroll se reparte para que cada texto caiga en su punto.
-  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  const v = (x, y, z) => new THREE.Vector3(x, y + LIFT, z);
   const camPath = new THREE.CatmullRomCurve3([
     v(-14, 50, 54), v(-5, 24, 24), v(-2.2, 9.6, 10.4), v(6.5, 10.5, 10), v(cx - 2.6, 4.4, cz + 7.4), v(cx - 1.2, 3.1, cz + 8.6),
   ], false, 'centripetal');
