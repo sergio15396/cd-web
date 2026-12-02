@@ -9,7 +9,7 @@ Rediseño de [cyberdungeon-web](https://github.com/sergio15396/cyberdungeon-web)
 - **Recorrido 3D:** el tablero real del juego (50 × 30 casillas) extruido con Three.js: muros a una sola altura, las 80 salas con sus puertas y su carta boca abajo, y las fichas de Runner, Hacker y Ex-Op en el Main Hall. Al hacer scroll, la cámara baja al hall y la carta de Aegis se levanta en su sala. El scroll es nativo y la escena solo se dibuja cuando cambia.
 - **Operativos:** selector con el arte de cada personaje, sus medidores de movimiento y objetivo, y su habilidad.
 - **Tirada de prueba:** elige operativo, monstruo y bonificadores, y tira dos dados 3D contra la cifra real de la carta, con la probabilidad de victoria y la penalización si pierdes.
-- **Bestiario:** los 24 monstruos por nivel; las cartas se dan la vuelta al elegir nivel. Pulsar una carta la lleva a la tirada.
+- **Monstruos:** los 24 monstruos por nivel; las cartas se dan la vuelta al elegir nivel. Pulsar una carta la lleva a la tirada.
 - **Reglas:** movimiento, tesoros, salas, tablero, interfaz y multijugador.
 
 ## Accesibilidad y rendimiento
@@ -23,10 +23,10 @@ Rediseño de [cyberdungeon-web](https://github.com/sergio15396/cyberdungeon-web)
 ```
 index.html
 css/   tokens.css (colores y tipografía), base.css, styles.css
-js/    world.js (escena 3D), operatives3d.js (las fichas), map.js (tablero, salas y puertas), main.js (menú, bestiario, tirada, reglas), monsters.js (cifras de las cartas)
+js/    world.js (escena 3D), operatives3d.js (las fichas), textures.js (texturas procedurales), map.js (tablero, salas, puertas y muros), main.js (menú, bestiario, tirada, reglas), monsters.js (cifras de las cartas)
 img/   cartas/, operativos/, tablero.webp
 vendor/three.module.min.js y vendor/addons/ (Three.js r170: postprocesado y entorno)
-fonts/ Archivo (variable, ancho y peso) y Tektur para el logotipo (OFL)
+fonts/ Archivo (variable, ancho y peso; OFL)
 ```
 
 Es un sitio estático: se puede publicar tal cual en GitHub Pages o cualquier hosting. Para probarlo en local hace falta un servidor (los módulos JS no cargan desde `file://`):

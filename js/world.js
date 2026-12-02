@@ -54,14 +54,13 @@ function init() {
     r: token('--color-l1'), m: token('--color-l2'), y: token('--color-l3'),
     t: token('--color-l4'), p: token('--color-l5'), b: token('--color-l6'),
     runner: token('--color-runner'), hacker: token('--color-hacker'), exop: token('--color-exop'),
-    accent: token('--color-accent'), metal: token('--color-metal'), glasses: token('--color-l5'),
+    accent: token('--color-accent'), cyan: token('--color-cyan'), horizon: token('--color-horizon'), metal: token('--color-metal'), glasses: token('--color-l5'),
   };
 
   const scene = new THREE.Scene();
   // Cielo en degradado y niebla del color del horizonte: el fondo deja de ser un negro plano
-  const horizon = C.paper.clone().lerp(C.accent, 0.07);
-  scene.background = skyTexture(C.paper, horizon);
-  scene.fog = new THREE.FogExp2(horizon.getHex(), 0.02);
+  scene.background = skyTexture(C.paper, C.horizon);
+  scene.fog = new THREE.FogExp2(C.horizon.getHex(), 0.02);
   // Reflejos suaves para el metal de las fichas
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
@@ -78,10 +77,10 @@ function init() {
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
   scene.add(sun);
-  const hallLight = new THREE.PointLight(C.hall.getHex(), 7, 8, 1.6);
+  const hallLight = new THREE.PointLight(C.cyan.getHex(), 8, 8, 1.6);
   hallLight.position.set(2.5, 2.4, 0.6);
   scene.add(hallLight);
-  const roomLight = new THREE.PointLight(C.accent.getHex(), 0, 9, 1.4);
+  const roomLight = new THREE.PointLight(C.r.getHex(), 0, 9, 1.4);
   scene.add(roomLight);
 
   // ---------- Tablero ----------
@@ -99,7 +98,7 @@ function init() {
   // ---------- Muros ----------
   // Salen de los píxeles negros de la imagen del tablero, fusionados en rectángulos:
   // bloques gruesos y bordes finos de sala vienen de la misma fuente y encajan exactos.
-  const wallMat = new THREE.MeshStandardMaterial({ color: C.wall, map: wallSide(), roughness: 0.62, metalness: 0.35, emissive: C.accent, emissiveMap: wallGlow(), emissiveIntensity: 0.9 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: C.wall, map: wallSide(), roughness: 0.62, metalness: 0.35, emissive: C.cyan, emissiveMap: wallGlow(), emissiveIntensity: 1.1 });
   const topMat = new THREE.MeshStandardMaterial({ color: C.wallTop, map: wallTop(), roughness: 0.55, metalness: 0.45 });
   const R = WALL_RES, X0 = -W / 2, Z0 = -H / 2;
   const rects = WALL_RECTS.map(([x, y, w, h]) => [X0 + x * R, Z0 + y * R, w * R, h * R]);
@@ -160,12 +159,6 @@ function init() {
   ground.receiveShadow = shadows;
   scene.add(ground);
 
-  // Polvo en suspensión: puntos fijos sobre el complejo, dan profundidad al aire
-  const dust = new Float32Array(900 * 3);
-  for (let k = 0; k < 900; k++) dust.set([(Math.random() - 0.5) * 80, 0.6 + Math.random() * 14, (Math.random() - 0.5) * 60], k * 3);
-  const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dust, 3));
-  scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: C.hall, size: 0.05, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })));
 
   // Accesos: el hueco de la puerta lleva un umbral luminoso del color del nivel, sobre el borde de la sala
   const edge = (i, j, side) => {
@@ -213,7 +206,7 @@ function init() {
   const back = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: tex(section.dataset.cardBack), color: 0xbfbfbf }));
   const front = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: tex(section.dataset.cardFront) }));
   front.rotation.y = Math.PI;
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: C.accent, emissiveIntensity: 0, toneMapped: false });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: C.r, emissiveIntensity: 0, toneMapped: false });
   const cardFrame = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W + 0.14, CARD_H + 0.14), frameMat);
   cardFrame.rotation.y = Math.PI;
   cardFrame.position.z = 0.006;
@@ -229,7 +222,7 @@ function init() {
   glowCanvas.width = glowCanvas.height = 128;
   const g2 = glowCanvas.getContext('2d');
   const grad = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, `#${C.accent.getHexString(THREE.SRGBColorSpace)}`);
+  grad.addColorStop(0, `#${C.r.getHexString(THREE.SRGBColorSpace)}`);
   grad.addColorStop(1, 'rgba(0,0,0,0)');
   g2.fillStyle = grad;
   g2.fillRect(0, 0, 128, 128);
@@ -242,11 +235,13 @@ function init() {
   // ---------- Operativos ----------
   // Miniaturas modeladas: Runner (casco con aletas, bufanda y hoja), Hacker (capucha, visor y pantalla holográfica),
   // Ex-Op (gabardina, gafas y dos pistolas). Sobre peana con anillo de su color.
-  const ops = [['runner', 1.3, 0.3], ['hacker', 2.5, -0.25], ['exop', 3.7, 0.3]].map(([k, x, z]) => {
+  const ops = [['runner', 25, 13], ['hacker', 26, 13], ['exop', 27, 13]].map(([k, x, z]) => {
     const fig = buildOperative(k, { color: C[k], metal: C.metal, glasses: C.glasses, shadows });
-    fig.position.set(x, FLOOR.H, z);
+    // centro exacto de su casilla del Main Hall
+    const [fx, fz] = at(x, z);
+    fig.position.set(fx, FLOOR.H, fz);
     fig.rotation.y = -0.35;
-    fig.scale.setScalar(1.45);
+    fig.scale.setScalar(1.25); // peana de 0,46 de radio: cabe dentro de la casilla
     scene.add(fig);
     return fig;
   });
@@ -296,9 +291,11 @@ function init() {
     if (tall) { look.x += 0.4 * u; camera.position.sub(look).multiplyScalar(1.3).add(look); }
     camera.lookAt(look);
 
-    const up = THREE.MathUtils.smoothstep(t, 0.74, 0.95);
+    // Primero se eleva en plano por encima de los muros y solo entonces gira: nunca atraviesa el tablero
+    const lift = THREE.MathUtils.smoothstep(t, 0.72, 0.82);
+    const up = THREE.MathUtils.smoothstep(t, 0.8, 0.95);
     card.quaternion.slerpQuaternions(qStart, qUp, up);
-    card.position.set(cx, THREE.MathUtils.lerp(CARD_Y, 2.0, up), cz);
+    card.position.set(cx, CARD_Y + lift * (2.15 - CARD_Y), cz);
     card.scale.setScalar(THREE.MathUtils.lerp(1, 1.3, up));
     const lit = THREE.MathUtils.smoothstep(t, 0.86, 0.98);
     frameMat.emissiveIntensity = lit * 2.4;

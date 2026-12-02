@@ -1,6 +1,6 @@
 /* Hallmark · shape: a flight over the real board, then the game's own objects · genre: atmospheric · theme: custom · job: try · idea: "La web es el propio complejo: entras por el Main Hall del tablero real y cada sección es una sala que despejas" · vibe: "cartas rojas, muros negros, fichas que brillan"
- * paper: oklch(15% 0.012 25) · accent: oklch(63% 0.22 28) · display: Archivo (expanded 125, 800) · body: Archivo · outlier: Tektur (wordmark) · hero: el tablero 50×30 extruido en 3D con sus 80 salas, cartas boca abajo y las fichas de los operativos; la cámara baja al Main Hall y la carta de Aegis se levanta en su sala · nav: wordmark a la izquierda, cuatro anclas y Jugar ahora · footer: wordmark, equipo y dos enlaces · imagery: el tablero y las cartas del juego, el arte de los operativos · signature: el vuelo sobre el tablero real hasta la carta que se levanta; la tirada de prueba con dados 3D y las cifras de cada carta
- * axes: dark/grotesk-heavy/chromatic-red · posture: full palette (rojo de carta como señal, tres colores de operativo, seis de nivel; cada uno con su papel) · contrast: pass · fold: pass · v2.0.0 */
+ * paper: oklch(14% 0.03 278) · accent: oklch(66% 0.24 345) · display: Archivo (expanded 125, 800) · body: Archivo · hero: el tablero 50×30 extruido en 3D con sus 80 salas, cartas boca abajo y las fichas de los operativos; la cámara baja al Main Hall y la carta de Aegis se levanta en su sala · nav: wordmark a la izquierda, cuatro anclas y Jugar ahora · footer: wordmark, equipo y dos enlaces · imagery: el tablero y las cartas del juego, el arte de los operativos · signature: el vuelo sobre el tablero real hasta la carta que se levanta; la tirada de prueba con dados 3D y las cifras de cada carta
+ * axes: dark/grotesk-heavy/chromatic-magenta · posture: full palette (magenta para la acción, cian para la luz y el foco, rojo solo para monstruo y derrota, tres colores de operativo, seis de nivel) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, el reglamento sigue siendo texto; va en pestañas junto al tablero */
 /* Hallmark · dropped .compare (la tabla comparativa) · repetía movimiento, objetivo, ventaja y desventaja que ya dice el selector de operativo */
 /* Hallmark · display voice uppercase: Archivo expandida en mayúsculas, la voz de un juego de mesa; los controles siguen en minúscula */
@@ -8,7 +8,6 @@
 @import url("./base.css");
 
 @font-face { font-family: "Archivo"; src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-@font-face { font-family: "Tektur"; src: url("../fonts/tektur-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 
 :root {
   --nav-h: 68px;
@@ -39,7 +38,7 @@ ul { margin: 0; padding: 0; }
   font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); text-decoration: none; cursor: pointer;
   transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
-.btn:hover { background: var(--color-focus); border-color: var(--color-focus); transform: translateY(-1px); }
+.btn:hover { background: color-mix(in oklab, var(--color-accent) 82%, var(--color-ink)); border-color: color-mix(in oklab, var(--color-accent) 82%, var(--color-ink)); transform: translateY(-1px); }
 .btn:active { transform: translateY(1px); }
 .btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; transition: none; }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
@@ -47,13 +46,13 @@ ul { margin: 0; padding: 0; }
 .btn--quiet { min-height: 40px; padding: 0 var(--space-md); background: transparent; color: var(--color-ink); border-color: var(--color-rule); }
 .btn--quiet:hover { background: var(--color-paper-3); border-color: var(--color-muted); }
 .btn--block { width: 100%; }
-.textlink { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
+.textlink { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-cyan); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .textlink:hover { text-decoration-color: var(--color-ink); }
 
 /* ---------- Navegación ---------- */
 .nav { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 82%, transparent); backdrop-filter: blur(12px); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .nav__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); height: var(--nav-h); }
-.wordmark { font-family: var(--font-outlier); font-weight: 800; font-size: var(--text-xl); text-transform: uppercase; color: var(--color-ink); text-decoration: none; letter-spacing: 0.01em; }
+.wordmark { font-family: var(--font-display); font-weight: 800; font-stretch: 125%; font-size: var(--text-lg); text-transform: uppercase; color: var(--color-ink); text-decoration: none; letter-spacing: -0.01em; }
 .wordmark:focus-visible { outline-offset: 4px; }
 .nav__links { display: flex; align-items: center; gap: var(--space-lg); }
 .nav__links > a:not(.btn) { color: var(--color-ink-2); text-decoration: none; font-size: var(--text-sm); font-weight: 600; padding-block: var(--space-xs); transition: color var(--dur-short) var(--ease-out); }
@@ -96,13 +95,13 @@ ul { margin: 0; padding: 0; }
 }
 
 /* ---------- Secciones comunes ---------- */
-.operativos, .combate, .bestiario, .mecanicas, .final { position: relative; background: var(--color-paper); padding-block: var(--section-gap); }
+.operativos, .combate, .monstruos, .mecanicas, .final { position: relative; background: var(--color-paper); padding-block: var(--section-gap); }
 .section-head { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); }
 .section-head p { color: var(--color-ink-2); font-size: var(--text-lead); max-width: 52ch; }
 
 /* ---------- Operativos: selector ---------- */
 .operativos { border-top: var(--rule-hair) solid var(--color-rule); }
-.picker { display: flex; gap: var(--space-xs); margin-bottom: var(--space-xl); }
+.picker { display: grid; grid-template-columns: repeat(3, minmax(0, 12rem)); gap: var(--space-xs); margin-bottom: var(--space-xl); }
 .pick { --op: var(--color-runner); position: relative; min-height: 56px; padding: 0 var(--space-xl); background: transparent; border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); color: var(--color-ink-2); font-family: var(--font-body); font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: var(--text-lg); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .pick--hacker { --op: var(--color-hacker); }
 .pick--exop { --op: var(--color-exop); }
@@ -132,10 +131,13 @@ html:not(.js) .picker { display: none; }
 @keyframes op-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 60rem) {
-  .op { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .op__stage { justify-self: start; width: min(100%, 20rem); }
-  .picker { overflow-x: auto; }
-  .pick { padding: 0 var(--space-lg); flex: 1 0 auto; }
+  .op { gap: var(--space-xl); }
+  .picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pick { padding: 0 var(--space-xs); font-size: var(--text-md); }
+}
+@media (max-width: 40rem) {
+  .op { grid-template-columns: minmax(0, 1fr); }
+  .op__stage { width: min(100%, 20rem); }
 }
 
 /* ---------- Combate ---------- */
@@ -177,7 +179,7 @@ html:not(.js) .picker { display: none; }
 .die3d.die--pen { --s: 44px; margin-left: var(--space-sm); }
 .cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, -18deg)) rotateY(var(--ry, 24deg)); transition: transform 900ms var(--ease-out); }
 .face { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 16%; gap: 6%; border-radius: 12%; background: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink-2); backface-visibility: hidden; }
-.die--pen .face { background: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-focus); }
+.die--pen .face { background: var(--color-l1); box-shadow: inset 0 0 0 1px var(--color-ink-2); }
 .face i, .face b { display: block; border-radius: 50%; }
 .face b { background: var(--color-paper); }
 .die--pen .face b { background: var(--color-accent-ink); }
@@ -196,11 +198,11 @@ html:not(.js) .picker { display: none; }
 .penalty td { color: var(--color-ink-2); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .penalty td:first-child { padding-left: var(--space-xs); white-space: nowrap; }
 .penalty tr.is-hit td { background: var(--color-paper-3); color: var(--color-ink); }
-.penalty tr.is-hit td:first-child { box-shadow: inset 3px 0 0 var(--color-accent); }
+.penalty tr.is-hit td:first-child { box-shadow: inset 3px 0 0 var(--color-l1); }
 
 .outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin-top: var(--section-gap-s); }
 .outcome { border-top: 2px solid var(--color-hacker); padding-top: var(--space-md); }
-.outcome--lose { border-top-color: var(--color-accent); }
+.outcome--lose { border-top-color: var(--color-l1); }
 .outcome h3 { font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: var(--text-xl); margin-bottom: var(--space-sm); }
 .outcome ul, .rules__panel ul { list-style: none; display: grid; gap: var(--space-xs); }
 .outcome li, .rules__panel li { padding-left: var(--space-lg); position: relative; color: var(--color-ink-2); }
@@ -212,7 +214,7 @@ html:not(.js) .picker { display: none; }
 .pvp__text p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 46ch; }
 .pvp__stakes { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
 .stake { display: grid; gap: var(--space-xs); padding-top: var(--space-md); border-top: 2px solid var(--color-hacker); }
-.stake--lose { border-top-color: var(--color-accent); }
+.stake--lose { border-top-color: var(--color-l1); }
 .stake dt { color: var(--color-muted); }
 .stake dd { margin: 0; color: var(--color-ink-2); }
 .stake__fig { display: block; font-weight: 800; font-stretch: 125%; font-size: var(--text-display-s); line-height: 1; color: var(--color-ink); margin-bottom: var(--space-xs); }
@@ -228,7 +230,7 @@ html:not(.js) .picker { display: none; }
   .outcomes, .pvp__stakes { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ---------- Bestiario ---------- */
+/* ---------- Monstruos ---------- */
 .levels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-xs); margin-bottom: var(--space-2xl); }
 .level { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-sm); align-items: center; text-align: left; padding: var(--space-sm); min-height: 72px; background: transparent; color: var(--color-ink-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .level img { grid-row: 1 / span 2; width: 100%; height: auto; border-radius: 2px; }
@@ -251,10 +253,13 @@ html:not(.js) .monster[hidden] { display: grid; }
 
 @media (max-width: 60rem) {
   .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .monsters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .monsters { gap: var(--space-md); }
 }
 @media (max-width: 40rem) {
-  .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .level { grid-template-columns: 1.6rem minmax(0, 1fr); column-gap: var(--space-xs); padding: var(--space-xs); min-height: 56px; }
+  .level small { display: none; }
+  .monsters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .monsters { gap: var(--space-lg) var(--space-md); }
 }
 
@@ -280,8 +285,12 @@ html:not(.js) .rules__tabs { display: none; }
 
 @media (max-width: 60rem) {
   .mecanicas__head, .rules { grid-template-columns: minmax(0, 1fr); }
-  .rules__tabs { display: flex; overflow-x: auto; gap: var(--space-2xs); scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
-  .rules__tabs [role="tab"] { flex-shrink: 0; font-size: var(--text-md); }
+  .rules__tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
+  .rules__tabs [role="tab"] { min-height: 52px; justify-content: center; text-align: center; padding: var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); font-size: var(--text-sm); line-height: 1.15; }
+}
+@media (max-width: 40rem) {
+  .rules__tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rules__tabs [role="tab"] { font-stretch: 100%; white-space: nowrap; }
 }
 
 /* ---------- Cierre ---------- */

@@ -8,19 +8,21 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(15% 0.012 25); --color-paper-2: oklch(19% 0.014 25); --color-paper-3: oklch(23% 0.015 25);
-  --color-ink: oklch(95% 0.008 25); --color-ink-2: oklch(84% 0.01 25); --color-muted: oklch(71% 0.012 25);
-  --color-rule: oklch(32% 0.014 25);
-  --color-accent: oklch(63% 0.22 28); --color-accent-ink: oklch(13% 0.012 25); --color-focus: oklch(66% 0.21 28);
+  --color-paper: oklch(14% 0.03 278); --color-paper-2: oklch(18% 0.036 278); --color-paper-3: oklch(22% 0.042 280);
+  --color-ink: oklch(96% 0.01 270); --color-ink-2: oklch(86% 0.02 270); --color-muted: oklch(73% 0.03 270);
+  --color-rule: oklch(33% 0.045 278);
+  /* Paleta cyberpunk: magenta para la acción, cian para la luz técnica y el foco */
+  --color-accent: oklch(66% 0.24 345); --color-accent-ink: oklch(13% 0.03 278); --color-focus: oklch(85% 0.14 200);
+  --color-cyan: oklch(85% 0.14 200);
   /* Operativos: el color de su cifra en las cartas (azul Runner, verde Hacker, morado Ex-Op) */
   --color-runner: oklch(70% 0.14 240); --color-hacker: oklch(76% 0.2 138); --color-exop: oklch(62% 0.17 330);
   /* Niveles: el color del reverso de cada carta, M-01 a M-06, que es también el de sus salas en el tablero */
   --color-l1: oklch(60% 0.22 28); --color-l2: oklch(52% 0.15 345); --color-l3: oklch(88% 0.12 100);
   --color-l4: oklch(58% 0.12 170); --color-l5: oklch(84% 0.08 60); --color-l6: oklch(68% 0.13 235);
-  /* Materiales del mundo 3D */
-  --color-wall: oklch(34% 0.012 25); --color-metal: oklch(44% 0.012 260); --color-wall-top: oklch(40% 0.01 25); --color-corridor: oklch(46% 0.006 25);
-  --color-hall: oklch(93% 0.006 25); --color-room-grey: oklch(36% 0.006 25);
-  --font-display: "Archivo", "Arial Narrow", ui-sans-serif, sans-serif; --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif; --font-outlier: "Tektur", "Archivo", ui-sans-serif, sans-serif;
-  --radius-card: 6px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 1px 2px oklch(20% 0.01 25 / 0.05);
+  /* Materiales del mundo 3D: acero azulado, nada de gris neutro */
+  --color-wall: oklch(36% 0.045 270); --color-metal: oklch(46% 0.03 260); --color-wall-top: oklch(30% 0.05 285); --color-corridor: oklch(44% 0.04 245);
+  --color-hall: oklch(93% 0.025 215); --color-room-grey: oklch(34% 0.04 275); --color-horizon: oklch(24% 0.07 215);
+  --font-display: "Archivo", "Arial Narrow", ui-sans-serif, sans-serif; --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-display);
+  --radius-card: 6px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 1px 2px oklch(20% 0.03 278 / 0.05);
   --tracking-display: 0em;
 }

@@ -50,7 +50,7 @@ if (picker) tabs(picker);
 const ruleTabs = document.querySelector('.rules__tabs');
 if (ruleTabs) tabs(ruleTabs);
 
-/* ---------- Bestiario por niveles: las cartas se revelan al cambiar de nivel ---------- */
+/* ---------- Monstruos por nivel: las cartas se revelan al cambiar de nivel ---------- */
 function filterMonstersByLevel(level, animate = true) {
   const shown = [];
   document.querySelectorAll('.monster').forEach((card) => {
@@ -75,8 +75,8 @@ document.querySelector('.levels')?.addEventListener('keydown', (e) => {
   next.focus();
   filterMonstersByLevel(Number(next.dataset.level));
 });
-// La primera revelación ocurre cuando el bestiario entra en pantalla
-const bestiary = document.getElementById('bestiario');
+// La primera revelación ocurre cuando la sección de monstruos entra en pantalla
+const bestiary = document.getElementById('monstruos');
 if (bestiary && !reduceMotion()) {
   document.querySelectorAll('.monster[data-level="1"]').forEach((c) => c.classList.add('is-face-down'));
   new IntersectionObserver(([e], io) => {
@@ -171,7 +171,7 @@ if (form) {
   els.bonus.addEventListener('input', update);
   els.roll.addEventListener('click', roll);
 
-  // Pulsar una carta del bestiario la lleva a la tirada
+  // Pulsar una carta de monstruo la lleva a la tirada
   document.querySelectorAll('[data-monster]').forEach((btn) => btn.addEventListener('click', () => {
     els.monster.value = btn.dataset.monster;
     update();
