@@ -183,5 +183,41 @@ if (form) {
 
 filterMonstersByLevel(1, false);
 
+/* ---------- Movimiento de la página ---------- */
+// Revelado al entrar en pantalla, una vez por bloque
+const revealIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('is-in');
+  revealIO.unobserve(e.target);
+}), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('[data-reveal]').forEach((el) => (reduceMotion() ? el.classList.add('is-in') : revealIO.observe(el)));
+
+// Cifras del recorrido que cuentan hasta su valor al aparecer
+const countIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (!e.isIntersecting) return;
+  countIO.unobserve(e.target);
+  const end = Number(e.target.dataset.count), t0 = performance.now(), dur = 900;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    e.target.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}), { threshold: 0.6 });
+if (!reduceMotion()) document.querySelectorAll('[data-count]').forEach((el) => countIO.observe(el));
+
+// Inclinación 3D de cartas y retratos al mover el ratón por encima
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion()) {
+  document.querySelectorAll('[data-tilt]').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--ty', `${x * 10}deg`);
+      el.style.setProperty('--tx', `${-y * 10}deg`);
+    });
+    el.addEventListener('pointerleave', () => { el.style.removeProperty('--tx'); el.style.removeProperty('--ty'); });
+  });
+}
+
 // Los manejadores inline del HTML necesitan estas funciones en window
 Object.assign(window, { toggleMobileMenu, closeMobileMenu, filterMonstersByLevel });

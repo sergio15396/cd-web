@@ -1,7 +1,8 @@
 /* Hallmark · shape: a flight over the real board, then the game's own objects · genre: atmospheric · theme: custom · job: try · idea: "La web es el propio complejo: entras por el Main Hall del tablero real y cada sección es una sala que despejas" · vibe: "cartas rojas, muros negros, fichas que brillan"
- * paper: oklch(14% 0.03 278) · accent: oklch(66% 0.24 345) · display: Archivo (expanded 125, 800) · body: Archivo · hero: el tablero 50×30 extruido en 3D con sus 80 salas, cartas boca abajo y las fichas de los operativos; la cámara baja al Main Hall y la carta de Aegis se levanta en su sala · nav: wordmark a la izquierda, cuatro anclas y Jugar ahora · footer: wordmark, equipo y dos enlaces · imagery: el tablero y las cartas del juego, el arte de los operativos · signature: el vuelo sobre el tablero real hasta la carta que se levanta; la tirada de prueba con dados 3D y las cifras de cada carta
- * axes: dark/grotesk-heavy/chromatic-magenta · posture: full palette (magenta para la acción, cian para la luz y el foco, rojo solo para monstruo y derrota, tres colores de operativo, seis de nivel) · contrast: pass · fold: pass · v2.0.0 */
+ * paper: oklch(14% 0.03 278) · accent: oklch(85% 0.14 200) · display: Archivo (expanded 125, 800) · body: Archivo · hero: el tablero 50×30 extruido en 3D con sus 80 salas, cartas boca abajo y las fichas de los operativos; la cámara baja al Main Hall y la carta de Aegis se levanta en su sala · nav: wordmark a la izquierda, cuatro anclas y Jugar ahora · footer: wordmark, equipo y dos enlaces · imagery: el tablero y las cartas del juego, el arte de los operativos · signature: el vuelo sobre el tablero real hasta la carta que se levanta; la tirada de prueba con dados 3D y las cifras de cada carta
+ * axes: dark/grotesk-heavy/chromatic-cyan · posture: full palette (cian para la acción y la luz del tablero, magenta para el foco, rojo solo para monstruo y derrota, tres colores de operativo, seis de nivel) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, el reglamento sigue siendo texto; va en pestañas junto al tablero */
+/* Hallmark · waive 77 · .op (retrato de 18rem y ficha de 34rem) · el cliente pidió una tarjeta estrecha solo con el personaje, sin imágenes sobredimensionadas para tan poco texto */
 /* Hallmark · dropped .compare (la tabla comparativa) · repetía movimiento, objetivo, ventaja y desventaja que ya dice el selector de operativo */
 /* Hallmark · display voice uppercase: Archivo expandida en mayúsculas, la voz de un juego de mesa; los controles siguen en minúscula */
 @import url("./tokens.css");
@@ -21,7 +22,9 @@ html { scroll-padding-top: calc(var(--nav-h) + var(--space-lg)); scroll-behavior
 body { font-synthesis: none; font-stretch: 100%; }
 strong { font-weight: 600; color: var(--color-ink); }
 h1, h2 { font-weight: 800; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
-h1 { font-size: var(--text-hero); max-width: 12ch; }
+h1 { font-size: var(--text-hero); }
+/* Cortes de línea decididos: «Saquea el» siempre junto en la primera línea */
+h1 > span { display: block; white-space: nowrap; }
 h2 { font-size: var(--text-section); max-width: 18ch; }
 h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); line-height: 1.3; }
 ul { margin: 0; padding: 0; }
@@ -38,7 +41,7 @@ ul { margin: 0; padding: 0; }
   font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); text-decoration: none; cursor: pointer;
   transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
-.btn:hover { background: color-mix(in oklab, var(--color-accent) 82%, var(--color-ink)); border-color: color-mix(in oklab, var(--color-accent) 82%, var(--color-ink)); transform: translateY(-1px); }
+.btn:hover { background: color-mix(in oklab, var(--color-accent) 70%, var(--color-ink)); border-color: color-mix(in oklab, var(--color-accent) 70%, var(--color-ink)); transform: translateY(-1px); }
 .btn:active { transform: translateY(1px); }
 .btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; transition: none; }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
@@ -109,10 +112,10 @@ ul { margin: 0; padding: 0; }
 .pick[aria-selected="true"] { color: var(--color-ink); border-color: var(--op); background: var(--color-paper-2); box-shadow: inset 0 -4px 0 var(--op); }
 .pick:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; transition: none; }
 
-.op { --op: var(--color-runner); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; }
+.op { --op: var(--color-runner); display: grid; grid-template-columns: auto minmax(0, 34rem); justify-content: start; gap: var(--space-3xl); align-items: center; }
 .op--hacker { --op: var(--color-hacker); }
 .op--exop { --op: var(--color-exop); }
-.op__stage { position: relative; aspect-ratio: 2 / 3; width: min(100%, 26rem); justify-self: start; border-radius: var(--radius-card); overflow: hidden; background: color-mix(in oklab, var(--op) 22%, var(--color-paper)); isolation: isolate; }
+.op__stage { position: relative; aspect-ratio: 2 / 3; width: 18rem; border-radius: var(--radius-card); overflow: hidden; background: color-mix(in oklab, var(--op) 22%, var(--color-paper)); isolation: isolate; }
 .op__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
 .op__info { display: grid; gap: var(--space-lg); align-content: center; justify-items: start; }
 .op__info h3 { font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: var(--text-display-s); line-height: 1; color: var(--color-ink); }
@@ -131,13 +134,14 @@ html:not(.js) .picker { display: none; }
 @keyframes op-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 60rem) {
-  .op { gap: var(--space-xl); }
+  .op { gap: var(--space-xl); grid-template-columns: auto minmax(0, 1fr); }
+  .op__stage { width: 14rem; }
   .picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pick { padding: 0 var(--space-xs); font-size: var(--text-md); }
 }
 @media (max-width: 40rem) {
   .op { grid-template-columns: minmax(0, 1fr); }
-  .op__stage { width: min(100%, 20rem); }
+  .op__stage { width: min(100%, 16rem); }
 }
 
 /* ---------- Combate ---------- */
@@ -145,7 +149,8 @@ html:not(.js) .picker { display: none; }
 .combate__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-3xl); align-items: start; }
 .combate__intro { display: grid; gap: var(--space-lg); justify-items: start; }
 .combate__intro > p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 45ch; }
-.combate__card { width: min(100%, 22rem); height: auto; border-radius: var(--radius-card); margin-top: var(--space-md); box-shadow: var(--shadow-card); }
+.combate__frame { width: 15rem; margin-top: var(--space-md); }
+.combate__card { width: 100%; height: auto; border-radius: 2px; }
 
 .roller { --op: var(--color-runner); display: grid; gap: var(--space-lg); padding: var(--space-xl); background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
 .roller[data-op="hacker"] { --op: var(--color-hacker); }
@@ -221,7 +226,7 @@ html:not(.js) .picker { display: none; }
 
 @media (max-width: 60rem) {
   .combate__grid, .pvp { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); }
-  .combate__card { width: min(100%, 14rem); }
+  .combate__frame { width: 12rem; }
   .roller { padding: var(--space-lg); }
   .outcomes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .outcome__note { grid-column: 1 / -1; }
@@ -239,21 +244,21 @@ html:not(.js) .picker { display: none; }
 .level:hover { border-color: var(--color-muted); }
 .level[aria-selected="true"] { background: var(--color-paper-2); border-color: var(--color-ink-2); }
 .level:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
-.monsters { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); }
+.monsters { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 15rem)); justify-content: space-between; gap: var(--gap-columns); }
 .monster { display: grid; }
-.monster__card { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-card); perspective: 1200px; transition: transform var(--dur-short) var(--ease-out); }
-.monster__card:hover { transform: translateY(-6px); }
+.monster__card { display: block; width: 100%; cursor: pointer; perspective: 1200px; }
 .monster__card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; transition: none; }
 /* La carta se revela: reverso arriba, gira y aparece el monstruo */
 .flip { position: relative; display: block; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform 620ms var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
-.flip img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--radius-card); backface-visibility: hidden; }
+.flip img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 2px; backface-visibility: hidden; }
 .flip__back { transform: rotateY(180deg); }
 .js .monster.is-face-down .flip { transform: rotateY(180deg); transition: none; }
 html:not(.js) .monster[hidden] { display: grid; }
 
 @media (max-width: 60rem) {
   .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .monsters { gap: var(--space-md); }
+  .monsters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+  .mecanicas__frame { justify-self: start; }
 }
 @media (max-width: 40rem) {
   .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -268,7 +273,8 @@ html:not(.js) .monster[hidden] { display: grid; }
 .mecanicas__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: end; margin-bottom: var(--space-3xl); }
 .mecanicas__intro { display: grid; gap: var(--space-lg); }
 .mecanicas__intro p { color: var(--color-ink-2); font-size: var(--text-lead); max-width: 45ch; }
-.mecanicas__board { width: 100%; height: auto; border-radius: var(--radius-card); }
+.mecanicas__frame { width: min(100%, 34rem); justify-self: end; }
+.mecanicas__board { width: 100%; height: auto; border-radius: 2px; }
 .rules { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: start; border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-xl); }
 .rules__tabs { display: grid; }
 .rules__tabs [role="tab"] { display: flex; align-items: center; min-height: 56px; padding: 0 var(--space-md); text-align: left; background: transparent; border: 0; border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-family: var(--font-body); font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: var(--text-lg); cursor: pointer; transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
@@ -300,12 +306,38 @@ html:not(.js) .rules__tabs { display: none; }
 .final h2 { font-size: clamp(2.5rem, 3.6vw + 1rem, 4.75rem); max-width: 15ch; }
 .final p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 46ch; }
 /* Abanico con los seis reversos, M-01 a M-06 */
-.fan { position: relative; height: clamp(18rem, 30vw, 26rem); }
-.fan img { position: absolute; left: 50%; bottom: 0; width: clamp(9rem, 14vw, 12.5rem); height: auto; border-radius: var(--radius-card); transform-origin: 50% 110%; transform: translateX(-50%) rotate(calc((var(--i) - 2.5) * 11deg)); }
+.fan { position: relative; height: clamp(15rem, 24vw, 21rem); }
+.fan img { position: absolute; left: 50%; bottom: 0; width: clamp(7.5rem, 11vw, 10rem); height: auto; border-radius: var(--radius-card); transform-origin: 50% 110%; transform: translateX(-50%) rotate(calc((var(--i) - 2.5) * 11deg)); }
 
 @media (max-width: 60rem) {
   .final__grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Marcos de imagen ----------
+   Pantalla de terminal: fondo de panel, filo fino y dos esquinas en cian que se abren al pasar por encima */
+.frame { position: relative; display: block; padding: var(--space-xs); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); transition: border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.frame::before, .frame::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--color-cyan); pointer-events: none; transition: transform var(--dur-short) var(--ease-out); z-index: 2; }
+.frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius-card); }
+.frame::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius-card); }
+.frame:hover { border-color: var(--color-muted); }
+.frame:hover::before { transform: translate(-4px, -4px); }
+.frame:hover::after { transform: translate(4px, 4px); }
+.op__stage.frame { overflow: visible; background: color-mix(in oklab, var(--op) 18%, var(--color-paper-2)); }
+.op__stage .op__art { inset: var(--space-xs); width: calc(100% - 2 * var(--space-xs)); height: calc(100% - 2 * var(--space-xs)); border-radius: 2px; }
+.op .frame::before, .op .frame::after { border-color: var(--op); }
+button.frame { color: inherit; font: inherit; }
+button.frame:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; transition: none; }
+
+/* Inclinación 3D al pasar el puntero (solo ratón) */
+[data-tilt] { transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transform-style: preserve-3d; }
+
+/* Revelado al entrar en pantalla: el contenido está visible sin JavaScript */
+.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 120ms); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* Medidores que se llenan al mostrar el operativo */
+.js .op:not([hidden]) .meter::after { animation: meter-fill 900ms var(--ease-out) both; }
+@keyframes meter-fill { from { transform: scaleX(0); } }
 
 /* ---------- Pie ---------- */
 .footer { background: var(--color-paper); color: var(--color-ink); border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-2xl); }
@@ -323,6 +355,9 @@ html:not(.js) .rules__tabs { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  [data-tilt] { transform: none; }
+  .js .op:not([hidden]) .meter::after { animation: none; }
   .cube, .flip, .meter::after { transition: none; }
   .js .op:not([hidden]) .op__art { animation: none; }
   .monster__card:hover, .btn:hover { transform: none; }
