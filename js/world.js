@@ -2,7 +2,7 @@
 // El scroll es nativo: la cámara solo lee el progreso de la sección #inicio.
 // Se renderiza bajo demanda (sin bucle continuo) y nunca si la sección no está en pantalla.
 import * as THREE from '../vendor/three.module.min.js';
-import { MAP } from './map.js';
+import { MAP, ROOMS } from './map.js';
 
 const section = document.querySelector('[data-world]');
 const stage = section?.querySelector('.world__stage');
@@ -112,32 +112,70 @@ function init() {
     scene.add(t);
   });
 
-  // La carta de la sala roja junto al hall: reverso M-01 y, al girar, Aegis
+  // Cartas boca abajo: una por sala de nivel, tumbada sobre sus 2×3 o 3×2 casillas, con el reverso de su nivel
   const loader = new THREE.TextureLoader();
   const tex = (src) => {
     const t = loader.load(src, requestRender);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return t;
   };
-  const cardGeo = new THREE.PlaneGeometry(1.4, 2.1);
+  const ROOM_TOP = height.r ?? 0.3;
+  const cardGeo = new THREE.PlaneGeometry(1.86, 2.82); // proporción de carta 2:3, casi toda la sala
+  const yaw = (r) => (r[3] > r[4] ? Math.PI / 2 : 0); // salas 3×2: la carta se gira 90°
+  const qFlat = (r) => new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, yaw(r), 0, 'YXZ'));
+  const centre = (r) => at(r[1] + (r[3] - 1) / 2, r[2] + (r[4] - 1) / 2);
+
+  const REVEAL = ROOMS.find((r) => r[0] === 1 && r[1] === 29 && r[2] === 12); // la sala roja junto al Main Hall
+  for (let level = 1; level <= 6; level++) {
+    const list = ROOMS.filter((r) => r[0] === level && r !== REVEAL);
+    const mesh = new THREE.InstancedMesh(cardGeo, new THREE.MeshStandardMaterial({ map: tex(`img/cartas/n${level}-back.webp`), roughness: 0.55, metalness: 0.1 }), list.length);
+    list.forEach((r, k) => {
+      const [x, z] = centre(r);
+      mesh.setMatrixAt(k, m4.compose(p.set(x, ROOM_TOP + 0.012, z), qFlat(r), s.set(1, 1, 1)));
+    });
+    mesh.receiveShadow = renderer.shadowMap.enabled;
+    scene.add(mesh);
+  }
+
+  // La carta que se revela: se levanta del centro de su sala, gira y muestra a Aegis, enmarcada y con luz propia
   const card = new THREE.Group();
-  const back = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: tex(section.dataset.cardBack) }));
+  const back = new THREE.Mesh(cardGeo, new THREE.MeshStandardMaterial({ map: tex(section.dataset.cardBack), roughness: 0.55, metalness: 0.1 }));
   const front = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: tex(section.dataset.cardFront) }));
   front.rotation.y = Math.PI;
-  card.add(back, front);
-  const [cx, cz] = at(30, 12.5);
-  card.position.set(cx, 1.7, cz);
+  const frameMat = new THREE.MeshBasicMaterial({ color: C.accent, transparent: true, opacity: 0 });
+  const cardFrame = new THREE.Mesh(new THREE.PlaneGeometry(1.86 + 0.16, 2.82 + 0.16), frameMat);
+  cardFrame.rotation.y = Math.PI;
+  cardFrame.position.z = 0.006;
+  card.add(back, front, cardFrame);
+  const [cx, cz] = centre(REVEAL);
   scene.add(card);
-  roomLight.position.set(cx, 1.6, cz + 1.4);
+  const qStart = qFlat(REVEAL);
+  const qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0));
+
+  // Halo en el suelo de la sala: degradado radial del color de acento
+  const glowCanvas = document.createElement('canvas');
+  glowCanvas.width = glowCanvas.height = 128;
+  const g = glowCanvas.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, `#${C.accent.getHexString(THREE.SRGBColorSpace)}`);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  const glowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowCanvas), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), glowMat);
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.set(cx, ROOM_TOP + 0.02, cz);
+  scene.add(glow);
+  roomLight.position.set(cx, 2.4, cz + 1.8);
 
   // Ruta de cámara: vista del complejo → descenso al Main Hall → pasillo → sala roja
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
   const camPath = new THREE.CatmullRomCurve3([
-    v(-4, 30, 30), v(-2, 18, 18), v(-1, 8.5, 9), v(1, 4.2, 6.2), v(cx - 2.2, 2.9, cz + 5.6), v(cx - 0.9, 2.3, cz + 5.0),
+    v(-4, 30, 30), v(-2, 18, 18), v(-1, 8.5, 9), v(1, 4.2, 6.2), v(cx - 2.8, 3.8, cz + 7.2), v(cx - 1.2, 3.0, cz + 8.4),
   ], false, 'centripetal');
   const lookPath = new THREE.CatmullRomCurve3([
-    v(0, 0, 0), v(1, 0, 0), v(2.5, 0.3, 0), v(4, 0.6, -0.2), v(cx - 0.4, 1.4, cz), v(cx - 0.3, 1.6, cz),
+    v(0, 0, 0), v(1, 0, 0), v(2.5, 0.3, 0), v(4, 0.6, -0.2), v(cx - 0.4, 1.0, cz), v(cx - 0.5, 1.9, cz),
   ], false, 'centripetal');
   // Progreso en el que la cámara se detiene en cada parada (coincide con los bloques de texto)
   const STOPS = [0, 0.36, 0.68, 1];
@@ -158,11 +196,15 @@ function init() {
   function place(t) {
     camera.position.copy(camPath.getPointAt(t));
     camera.lookAt(lookPath.getPointAt(t));
-    // La carta gira en el último tramo
-    const flip = THREE.MathUtils.smoothstep(t, 0.82, 0.97);
-    card.rotation.y = flip * Math.PI;
-    roomLight.intensity = THREE.MathUtils.smoothstep(t, 0.55, 0.8) * 7;
-    floorMat.emissiveIntensity = 0;
+    // En el último tramo la carta se levanta del centro de la sala y se da la vuelta
+    const up = THREE.MathUtils.smoothstep(t, 0.74, 0.95);
+    card.quaternion.slerpQuaternions(qStart, qUp, up);
+    card.position.set(cx, THREE.MathUtils.lerp(ROOM_TOP + 0.012, 2.05, up), cz);
+    card.scale.setScalar(THREE.MathUtils.lerp(1, 1.18, up));
+    const lit = THREE.MathUtils.smoothstep(t, 0.86, 0.98);
+    frameMat.opacity = lit;
+    glowMat.opacity = up * 0.45 + lit * 0.55;
+    roomLight.intensity = THREE.MathUtils.smoothstep(t, 0.6, 0.85) * 6 + lit * 8;
   }
 
   function resize() {
