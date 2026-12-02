@@ -18,7 +18,7 @@
   --color-l1: oklch(60% 0.22 28); --color-l2: oklch(52% 0.15 345); --color-l3: oklch(88% 0.12 100);
   --color-l4: oklch(58% 0.12 170); --color-l5: oklch(84% 0.08 60); --color-l6: oklch(68% 0.13 235);
   /* Materiales del mundo 3D */
-  --color-wall: oklch(17% 0.012 25); --color-wall-top: oklch(21% 0.014 25); --color-corridor: oklch(46% 0.006 25);
+  --color-wall: oklch(22% 0.012 25); --color-wall-top: oklch(21% 0.014 25); --color-corridor: oklch(46% 0.006 25);
   --color-hall: oklch(93% 0.006 25); --color-room-grey: oklch(36% 0.006 25);
   --font-display: "Tektur", "Arial Narrow", ui-sans-serif, sans-serif; --font-body: "Golos Text", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
   --radius-card: 6px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
