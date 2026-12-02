@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CyberDungeon: exploración y combate por turnos en un complejo corporativo</title>
+  <title>CyberDungeon: saquea el complejo antes que nadie</title>
   <meta name="description" content="Juego multijugador de exploración y combate por turnos: derrota monstruos cibernéticos, gana tesoros y llega primero a tu objetivo de créditos.">
   <meta name="theme-color" content="#140d0d">
-  <link rel="preload" href="fonts/tektur-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/golos-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96">
   <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
@@ -15,6 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
   <link rel="manifest" href="favicon/site.webmanifest">
   <script>document.documentElement.classList.add('js');</script>
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
 <body>
   <a class="skip" href="#operativos">Saltar el recorrido</a>
@@ -26,7 +26,7 @@
         <a href="#operativos">Operativos</a>
         <a href="#combate">Combate</a>
         <a href="#bestiario">Bestiario</a>
-        <a href="#mecanicas">Mecánicas</a>
+        <a href="#mecanicas">Reglas</a>
         <a class="btn btn--quiet" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Jugar ahora</a>
       </nav>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMobileMenu()">
@@ -48,70 +48,100 @@
           <h1>Saquea el complejo antes que nadie</h1>
           <p class="lead">Exploración y combate por turnos en un complejo corporativo lleno de monstruos.</p>
           <div class="actions">
-            <a class="btn" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Comenzar partida</a>
+            <a class="btn btn--big" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Comenzar partida</a>
           </div>
         </div>
         <div class="stop">
           <h2>Todos salen del Main Hall</h2>
-          <p>Las casillas centrales son zona segura, sin monstruos. Desde ahí se explora un tablero de 50 × 30 casillas.</p>
+          <p>Casillas centrales, zona segura, sin monstruos. Desde ahí, el complejo entero es tuyo.</p>
         </div>
         <div class="stop">
           <h2>Cada sala esconde una carta</h2>
-          <p>Solo se entra por sus puertas. El color de la sala es el del reverso de su carta, del M‑01 al M‑06.</p>
+          <p>Solo se entra por sus puertas. El color de la sala es el del reverso de su carta.</p>
+          <dl class="facts">
+            <div><dt>salas</dt><dd class="num">80</dd></div>
+            <div><dt>monstruos</dt><dd class="num">24</dd></div>
+            <div><dt>niveles</dt><dd class="num">6</dd></div>
+          </dl>
         </div>
         <div class="stop stop--last">
           <h2>Gánale y la sala es tuya</h2>
           <p>Te llevas un tesoro y la sala queda limpia. Si pierdes, la carta queda a la vista del siguiente.</p>
+          <a class="textlink" href="#combate">Cómo se combate</a>
         </div>
       </div>
     </section>
 
-    <!-- Operativos -->
+    <!-- Operativos: selector -->
     <section class="operativos" id="operativos">
       <div class="container">
         <header class="section-head">
-          <h2>Tres operativos, tres objetivos</h2>
-          <p>Elige personaje y domina el complejo con tu propia estrategia.</p>
+          <h2>Elige tu operativo</h2>
+          <p>Tres formas de vaciar el complejo. Cada jugador lleva uno distinto.</p>
         </header>
-        <div class="ops">
-          <article class="op op--runner">
-            <img class="op__art" src="img/operativos/runner.webp" alt="Runner, con armadura azul" width="666" height="1000" loading="lazy" decoding="async">
-            <h3>Runner</h3>
-            <dl class="op__stats">
-              <div><dt>Movimiento</dt><dd><span class="num">5</span> celdas</dd></div>
-              <div><dt>Objetivo</dt><dd class="num">20.000</dd></div>
-            </dl>
-            <p class="op__ability">Con 10.000 créditos gana <strong>+1 permanente</strong> a todas sus tiradas de combate.</p>
-            <p class="op__desc">Equilibrio y progresión constante: cuanto más rico, más fuerte.</p>
-          </article>
-          <article class="op op--hacker">
-            <img class="op__art" src="img/operativos/hacker.webp" alt="Hacker, con teclado y visor verde" width="666" height="1000" loading="lazy" decoding="async">
-            <h3>Hacker</h3>
-            <dl class="op__stats">
-              <div><dt>Movimiento</dt><dd><span class="num">5</span> celdas</dd></div>
-              <div><dt>Objetivo</dt><dd class="num">30.000</dd></div>
-            </dl>
-            <p class="op__ability">Tirada objetivo más baja ante monstruos de nivel alto, ya ajustada en la carta.</p>
-            <p class="op__desc">Necesita más créditos que nadie, pero tumba antes a los enemigos poderosos.</p>
-          </article>
-          <article class="op op--exop">
-            <img class="op__art" src="img/operativos/exop.webp" alt="Ex-Op, con dos pistolas y gabardina morada" width="666" height="1000" loading="lazy" decoding="async">
-            <h3>Ex-Op</h3>
-            <dl class="op__stats">
-              <div><dt>Movimiento</dt><dd><span class="num">4</span> celdas</dd></div>
-              <div><dt>Objetivo</dt><dd class="num">10.000</dd></div>
-            </dl>
-            <p class="op__ability">Sus enemigos son bastante más duros, a cambio del objetivo más bajo.</p>
-            <p class="op__desc">Veterano militar con poco movimiento. Para jugadores confiados.</p>
-          </article>
+        <div class="picker" role="tablist" aria-label="Operativos">
+          <button type="button" role="tab" class="pick pick--runner" id="pick-runner" aria-controls="op-runner" aria-selected="true">Runner</button>
+          <button type="button" role="tab" class="pick pick--hacker" id="pick-hacker" aria-controls="op-hacker" aria-selected="false" tabindex="-1">Hacker</button>
+          <button type="button" role="tab" class="pick pick--exop" id="pick-exop" aria-controls="op-exop" aria-selected="false" tabindex="-1">Ex-Op</button>
         </div>
+
+        <article class="op op--runner" id="op-runner" role="tabpanel" aria-labelledby="pick-runner">
+          <div class="op__stage">
+            <span class="op__ghost" aria-hidden="true">Runner</span>
+            <img class="op__art" src="img/operativos/runner.webp" alt="Runner, con armadura azul, en plena carrera" width="666" height="1000" loading="lazy" decoding="async">
+          </div>
+          <div class="op__info">
+            <h3>Runner</h3>
+            <p class="op__desc">Equilibrio y progresión constante: cuanto más rico, más fuerte.</p>
+            <dl class="meters">
+              <div><dt>Movimiento</dt><dd><span class="num">5</span> celdas</dd><span class="meter" style="--v: 1"></span></div>
+              <div><dt>Objetivo de créditos</dt><dd class="num">20.000</dd><span class="meter" style="--v: 0.667"></span></div>
+            </dl>
+            <p class="op__ability"><strong>Habilidad.</strong> Con 10.000 créditos gana +1 permanente a todas sus tiradas de combate.</p>
+            <a class="btn" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Jugar como Runner</a>
+          </div>
+        </article>
+
+        <article class="op op--hacker" id="op-hacker" role="tabpanel" aria-labelledby="pick-hacker" hidden>
+          <div class="op__stage">
+            <span class="op__ghost" aria-hidden="true">Hacker</span>
+            <img class="op__art" src="img/operativos/hacker.webp" alt="Hacker, encapuchado, con visor y teclado verdes" width="666" height="1000" loading="lazy" decoding="async">
+          </div>
+          <div class="op__info">
+            <h3>Hacker</h3>
+            <p class="op__desc">Necesita más créditos que nadie, pero tumba antes a los enemigos poderosos.</p>
+            <dl class="meters">
+              <div><dt>Movimiento</dt><dd><span class="num">5</span> celdas</dd><span class="meter" style="--v: 1"></span></div>
+              <div><dt>Objetivo de créditos</dt><dd class="num">30.000</dd><span class="meter" style="--v: 1"></span></div>
+            </dl>
+            <p class="op__ability"><strong>Habilidad.</strong> Tirada objetivo más baja ante monstruos de nivel alto, ya ajustada en la carta.</p>
+            <a class="btn" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Jugar como Hacker</a>
+          </div>
+        </article>
+
+        <article class="op op--exop" id="op-exop" role="tabpanel" aria-labelledby="pick-exop" hidden>
+          <div class="op__stage">
+            <span class="op__ghost" aria-hidden="true">Ex-Op</span>
+            <img class="op__art" src="img/operativos/exop.webp" alt="Ex-Op, con gabardina morada y dos pistolas" width="666" height="1000" loading="lazy" decoding="async">
+          </div>
+          <div class="op__info">
+            <h3>Ex-Op</h3>
+            <p class="op__desc">Veterano militar con poco movimiento. Para jugadores confiados.</p>
+            <dl class="meters">
+              <div><dt>Movimiento</dt><dd><span class="num">4</span> celdas</dd><span class="meter" style="--v: 0.8"></span></div>
+              <div><dt>Objetivo de créditos</dt><dd class="num">10.000</dd><span class="meter" style="--v: 0.333"></span></div>
+            </dl>
+            <p class="op__ability"><strong>Habilidad.</strong> Sus enemigos son bastante más duros, a cambio del objetivo más bajo.</p>
+            <a class="btn" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Jugar como Ex-Op</a>
+          </div>
+        </article>
       </div>
     </section>
 
     <!-- Combate -->
     <section class="combate" id="combate">
       <div class="container combate__grid">
-        <div class="combate__rules">
+        <div class="combate__intro">
           <h2>Dos dados contra la carta</h2>
           <p>Cada carta trae tu tirada objetivo. Lanza 2d6, suma bonificadores y alcánzala.</p>
           <img class="combate__card" id="roller-card" src="img/cartas/n1-aegis.webp" alt="Carta de Aegis" width="560" height="840">
@@ -167,21 +197,23 @@
                   </optgroup>
               </select>
             </label>
-            <label class="field field--short">
+            <label class="field">
               <span>Bonificadores</span>
               <input type="number" name="bonus" id="bonus" value="0" min="0" max="6" step="1" inputmode="numeric">
             </label>
           </div>
-          <div class="roller__board">
-            <div class="roller__read">
+          <div class="roller__table">
+            <div class="roller__need">
               <p class="roller__target"><span>Necesitas</span> <strong class="num" id="target">4</strong></p>
               <p class="roller__odds" id="odds">Probabilidad de victoria: <span class="num">92 %</span></p>
-              <div class="dice" aria-hidden="true">
-                <span class="die" data-v="0"></span><span class="die" data-v="0"></span><span class="die die--pen" data-v="0"></span>
-              </div>
+            </div>
+            <div class="dice">
+                <div class="die3d die--a" data-v="1" role="img" aria-label="Primer dado"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
+                <div class="die3d die--b" data-v="1" role="img" aria-label="Segundo dado"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
+                <div class="die3d die--pen" data-v="1" role="img" aria-label="Dado de penalización"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
             </div>
           </div>
-          <button class="btn btn--block" type="button" id="roll">Tirar 2d6</button>
+          <button class="btn btn--block btn--big" type="button" id="roll">Tirar 2d6</button>
           <p class="roller__result" id="result" role="status" aria-live="polite">Todavía no has tirado.</p>
           <table class="penalty" id="penalty">
             <caption>Penalización por derrota</caption>
@@ -196,27 +228,23 @@
         </form>
       </div>
 
-      <div class="container penalty-row">
-        <div class="outcomes">
-          <div class="outcome">
-            <h3>Victoria</h3>
-            <ul>
-              <li>Obtienes una carta de tesoro</li>
-              <li>La sala se marca como limpiada</li>
-            </ul>
-          </div>
-          <div class="outcome">
-            <h3>Derrota</h3>
-            <ul>
-              <li>Lanzas 1 dado de penalización</li>
-              <li>Pierdes créditos según el resultado</li>
-              <li>Retrocedes una casilla, expuesto</li>
-            </ul>
-          </div>
+      <div class="container outcomes">
+        <div class="outcome outcome--win">
+          <h3>Victoria</h3>
+          <ul>
+            <li>Obtienes una carta de tesoro</li>
+            <li>La sala se marca como limpiada</li>
+          </ul>
         </div>
-        <div class="penalty-col">
-          <p class="note">Al perder, otro jugador puede entrar, vencer al monstruo y llevarse el botín.</p>
+        <div class="outcome outcome--lose">
+          <h3>Derrota</h3>
+          <ul>
+            <li>Lanzas 1 dado de penalización</li>
+            <li>Pierdes créditos según el resultado</li>
+            <li>Retrocedes una casilla, expuesto</li>
+          </ul>
         </div>
+        <p class="outcome__note">Al perder, otro jugador puede entrar, vencer al monstruo y llevarse el botín.</p>
       </div>
 
       <div class="container pvp">
@@ -225,8 +253,8 @@
           <p>Si dos jugadores coinciden en un pasillo, ambos lanzan 2d6. Gana el mayor; un empate se relanza una vez.</p>
         </div>
         <dl class="pvp__stakes">
-          <div><dt>Ganador</dt><dd>Se lleva el <strong>25 %</strong> de los créditos del rival</dd></div>
-          <div><dt>Perdedor</dt><dd>Pierde un turno y el <strong>25 %</strong> de sus créditos</dd></div>
+          <div class="stake stake--win"><dt>Ganador</dt><dd><span class="stake__fig num">+25 %</span> de los créditos del rival</dd></div>
+          <div class="stake stake--lose"><dt>Perdedor</dt><dd><span class="stake__fig num">−25 %</span> de sus créditos y pierde un turno</dd></div>
         </dl>
       </div>
     </section>
@@ -236,7 +264,7 @@
       <div class="container">
         <header class="section-head">
           <h2>Veinticuatro monstruos en seis niveles</h2>
-          <p>Elige un nivel. Pulsa una carta para tirar contra ella.</p>
+          <p>Elige un nivel y se revelan sus cartas. Pulsa una para tirar contra ella.</p>
         </header>
         <div class="levels" role="tablist" aria-label="Nivel de dificultad">
           <button type="button" role="tab" class="level" data-level="1" aria-selected="true" onclick="filterMonstersByLevel(1)"><img src="img/cartas/n1-back.webp" alt="" width="560" height="840"><span>Nivel 1</span><small>Baja</small></button>
@@ -247,9 +275,13 @@
           <button type="button" role="tab" class="level" data-level="6" aria-selected="false" onclick="filterMonstersByLevel(6)"><img src="img/cartas/n6-back.webp" alt="" width="560" height="840"><span>Nivel 6</span><small>Muy alta</small></button>
         </div>
         <ul class="monsters" id="monsterCarousel">
+
           <li class="monster" data-level="1">
             <button class="monster__card" type="button" data-monster="aegis" aria-label="Tirar contra Aegis">
-              <img class="monster__face" src="img/cartas/n1-aegis.webp" alt="Carta de Aegis" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n1-aegis.webp" alt="Carta de Aegis" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">4</dd></div>
@@ -259,7 +291,10 @@
           </li>
           <li class="monster" data-level="1">
             <button class="monster__card" type="button" data-monster="protocol" aria-label="Tirar contra Protocol">
-              <img class="monster__face" src="img/cartas/n1-protocol.webp" alt="Carta de Protocol" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n1-protocol.webp" alt="Carta de Protocol" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">3</dd></div>
@@ -269,7 +304,10 @@
           </li>
           <li class="monster" data-level="1">
             <button class="monster__card" type="button" data-monster="scrappy" aria-label="Tirar contra Scrappy">
-              <img class="monster__face" src="img/cartas/n1-scrappy.webp" alt="Carta de Scrappy" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n1-scrappy.webp" alt="Carta de Scrappy" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">3</dd></div>
@@ -279,7 +317,10 @@
           </li>
           <li class="monster" data-level="1">
             <button class="monster__card" type="button" data-monster="thrynn" aria-label="Tirar contra Thrynn">
-              <img class="monster__face" src="img/cartas/n1-thrynn.webp" alt="Carta de Thrynn" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n1-thrynn.webp" alt="Carta de Thrynn" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">3</dd></div>
@@ -289,7 +330,10 @@
           </li>
           <li class="monster" data-level="2" hidden>
             <button class="monster__card" type="button" data-monster="kharlo" aria-label="Tirar contra Kharlo">
-              <img class="monster__face" src="img/cartas/n2-kharlo.webp" alt="Carta de Kharlo" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n2-kharlo.webp" alt="Carta de Kharlo" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">4</dd></div>
@@ -299,7 +343,10 @@
           </li>
           <li class="monster" data-level="2" hidden>
             <button class="monster__card" type="button" data-monster="krysal" aria-label="Tirar contra Krysal">
-              <img class="monster__face" src="img/cartas/n2-krysal.webp" alt="Carta de Krysal" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n2-krysal.webp" alt="Carta de Krysal" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">5</dd></div>
@@ -309,7 +356,10 @@
           </li>
           <li class="monster" data-level="2" hidden>
             <button class="monster__card" type="button" data-monster="stalker" aria-label="Tirar contra Stalker">
-              <img class="monster__face" src="img/cartas/n2-stalker.webp" alt="Carta de Stalker" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n2-stalker.webp" alt="Carta de Stalker" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">4</dd></div>
@@ -319,7 +369,10 @@
           </li>
           <li class="monster" data-level="2" hidden>
             <button class="monster__card" type="button" data-monster="zyphor" aria-label="Tirar contra Zyphor">
-              <img class="monster__face" src="img/cartas/n2-zyphor.webp" alt="Carta de Zyphor" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n2-zyphor.webp" alt="Carta de Zyphor" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">5</dd></div>
@@ -329,7 +382,10 @@
           </li>
           <li class="monster" data-level="3" hidden>
             <button class="monster__card" type="button" data-monster="quorin" aria-label="Tirar contra Quorin">
-              <img class="monster__face" src="img/cartas/n3-quorin.webp" alt="Carta de Quorin" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n3-quorin.webp" alt="Carta de Quorin" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">6</dd></div>
@@ -339,7 +395,10 @@
           </li>
           <li class="monster" data-level="3" hidden>
             <button class="monster__card" type="button" data-monster="raxors" aria-label="Tirar contra Raxors">
-              <img class="monster__face" src="img/cartas/n3-raxors.webp" alt="Carta de Raxors" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n3-raxors.webp" alt="Carta de Raxors" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">6</dd></div>
@@ -349,7 +408,10 @@
           </li>
           <li class="monster" data-level="3" hidden>
             <button class="monster__card" type="button" data-monster="trevon" aria-label="Tirar contra Trevon">
-              <img class="monster__face" src="img/cartas/n3-trevon.webp" alt="Carta de Trevon" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n3-trevon.webp" alt="Carta de Trevon" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">7</dd></div>
@@ -359,7 +421,10 @@
           </li>
           <li class="monster" data-level="3" hidden>
             <button class="monster__card" type="button" data-monster="vortex" aria-label="Tirar contra Vortex">
-              <img class="monster__face" src="img/cartas/n3-vortex.webp" alt="Carta de Vortex" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n3-vortex.webp" alt="Carta de Vortex" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">7</dd></div>
@@ -369,7 +434,10 @@
           </li>
           <li class="monster" data-level="4" hidden>
             <button class="monster__card" type="button" data-monster="bastion" aria-label="Tirar contra Bastion">
-              <img class="monster__face" src="img/cartas/n4-bastion.webp" alt="Carta de Bastion" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n4-bastion.webp" alt="Carta de Bastion" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">8</dd></div>
@@ -379,7 +447,10 @@
           </li>
           <li class="monster" data-level="4" hidden>
             <button class="monster__card" type="button" data-monster="century" aria-label="Tirar contra Century">
-              <img class="monster__face" src="img/cartas/n4-century.webp" alt="Carta de Century" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n4-century.webp" alt="Carta de Century" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">9</dd></div>
@@ -389,7 +460,10 @@
           </li>
           <li class="monster" data-level="4" hidden>
             <button class="monster__card" type="button" data-monster="oracle" aria-label="Tirar contra Oracle">
-              <img class="monster__face" src="img/cartas/n4-oracle.webp" alt="Carta de Oracle" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n4-oracle.webp" alt="Carta de Oracle" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">9</dd></div>
@@ -399,7 +473,10 @@
           </li>
           <li class="monster" data-level="4" hidden>
             <button class="monster__card" type="button" data-monster="reaver" aria-label="Tirar contra Reaver">
-              <img class="monster__face" src="img/cartas/n4-reaver.webp" alt="Carta de Reaver" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n4-reaver.webp" alt="Carta de Reaver" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">8</dd></div>
@@ -409,7 +486,10 @@
           </li>
           <li class="monster" data-level="5" hidden>
             <button class="monster__card" type="button" data-monster="prophet" aria-label="Tirar contra Prophet">
-              <img class="monster__face" src="img/cartas/n5-prophet.webp" alt="Carta de Prophet" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n5-prophet.webp" alt="Carta de Prophet" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">10</dd></div>
@@ -419,7 +499,10 @@
           </li>
           <li class="monster" data-level="5" hidden>
             <button class="monster__card" type="button" data-monster="scourge" aria-label="Tirar contra Scourge">
-              <img class="monster__face" src="img/cartas/n5-scourge.webp" alt="Carta de Scourge" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n5-scourge.webp" alt="Carta de Scourge" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">11</dd></div>
@@ -429,7 +512,10 @@
           </li>
           <li class="monster" data-level="5" hidden>
             <button class="monster__card" type="button" data-monster="velarius" aria-label="Tirar contra Velarius">
-              <img class="monster__face" src="img/cartas/n5-velarius.webp" alt="Carta de Velarius" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n5-velarius.webp" alt="Carta de Velarius" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">12</dd></div>
@@ -439,7 +525,10 @@
           </li>
           <li class="monster" data-level="5" hidden>
             <button class="monster__card" type="button" data-monster="zarvok" aria-label="Tirar contra Zarvok">
-              <img class="monster__face" src="img/cartas/n5-zarvok.webp" alt="Carta de Zarvok" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n5-zarvok.webp" alt="Carta de Zarvok" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">11</dd></div>
@@ -449,7 +538,10 @@
           </li>
           <li class="monster" data-level="6" hidden>
             <button class="monster__card" type="button" data-monster="azazel" aria-label="Tirar contra Azazel">
-              <img class="monster__face" src="img/cartas/n6-azazel.webp" alt="Carta de Azazel" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n6-azazel.webp" alt="Carta de Azazel" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">13</dd></div>
@@ -459,7 +551,10 @@
           </li>
           <li class="monster" data-level="6" hidden>
             <button class="monster__card" type="button" data-monster="dravok" aria-label="Tirar contra Dravok">
-              <img class="monster__face" src="img/cartas/n6-dravok.webp" alt="Carta de Dravok" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n6-dravok.webp" alt="Carta de Dravok" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">15</dd></div>
@@ -469,7 +564,10 @@
           </li>
           <li class="monster" data-level="6" hidden>
             <button class="monster__card" type="button" data-monster="evil-hacker" aria-label="Tirar contra Evil Hacker">
-              <img class="monster__face" src="img/cartas/n6-evil-hacker.webp" alt="Carta de Evil Hacker" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n6-evil-hacker.webp" alt="Carta de Evil Hacker" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">12</dd></div>
@@ -479,7 +577,10 @@
           </li>
           <li class="monster" data-level="6" hidden>
             <button class="monster__card" type="button" data-monster="marauder" aria-label="Tirar contra Marauder">
-              <img class="monster__face" src="img/cartas/n6-marauder.webp" alt="Carta de Marauder" width="560" height="840" loading="lazy" decoding="async">
+              <span class="flip">
+                <img class="flip__back" src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
+                <img class="flip__face" src="img/cartas/n6-marauder.webp" alt="Carta de Marauder" width="560" height="840" loading="lazy" decoding="async">
+              </span>
             </button>
             <dl class="targets">
               <div><dt>Runner</dt><dd class="num">14</dd></div>
@@ -491,13 +592,13 @@
       </div>
     </section>
 
-    <!-- Mecánicas -->
+    <!-- Reglas -->
     <section class="mecanicas" id="mecanicas">
       <div class="container">
         <div class="mecanicas__head">
           <div class="mecanicas__intro">
             <h2>Las reglas del complejo</h2>
-            <p>Tablero de 50 × 30 casillas de 40 px, a 2000 × 1200 píxeles.</p>
+            <p>Un tablero de 50 × 30 casillas, seis apartados de reglas y ninguna trampa.</p>
           </div>
           <img class="mecanicas__board" src="img/tablero.webp" alt="El tablero completo: muros negros, pasillos grises, el Main Hall blanco en el centro y salas de seis colores" width="2000" height="1200" loading="lazy" decoding="async">
         </div>
@@ -600,10 +701,20 @@
 
     <!-- Cierre -->
     <section class="final">
-      <div class="container final__inner">
-        <h2>Crea una sala y comparte el código</h2>
-        <p>Cada jugador elige un operativo distinto. La partida empieza cuando todos han elegido.</p>
-        <a class="btn" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Jugar ahora</a>
+      <div class="container final__grid">
+        <div class="final__text">
+          <h2>La partida empieza en el Main Hall</h2>
+          <p>Crea una sala, comparte el código y que cada uno elija operativo.</p>
+          <a class="btn btn--big" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Jugar ahora</a>
+        </div>
+        <div class="fan" aria-hidden="true">
+          <img src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" style="--i: 0">
+          <img src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" style="--i: 1">
+          <img src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" style="--i: 2">
+          <img src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" style="--i: 3">
+          <img src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" style="--i: 4">
+          <img src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" style="--i: 5">
+        </div>
       </div>
     </section>
   </main>

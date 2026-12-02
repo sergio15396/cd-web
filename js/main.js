@@ -1,6 +1,7 @@
 import { MONSTERS } from './monsters.js';
 
 const bySlug = Object.fromEntries(MONSTERS.map((m) => [m.slug, m]));
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Menú móvil ---------- */
 const menu = document.getElementById('mobileMenu');
@@ -21,45 +22,69 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { closeMobileMenu(); toggle.focus(); } });
 
-/* ---------- Bestiario por niveles ---------- */
-function filterMonstersByLevel(level) {
-  document.querySelectorAll('.monster').forEach((card) => { card.hidden = Number(card.dataset.level) !== level; });
+/* ---------- Pestañas genéricas (operativos y reglas) ---------- */
+function tabs(list, onShow) {
+  const items = [...list.querySelectorAll('[role="tab"]')];
+  const show = (tab) => {
+    items.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    onShow?.(tab);
+  };
+  items.forEach((t) => t.addEventListener('click', () => show(t)));
+  list.addEventListener('keydown', (e) => {
+    const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    if (!(e.key in keys)) return;
+    e.preventDefault();
+    const i = items.indexOf(document.activeElement);
+    const next = items[(i + keys[e.key] + items.length) % items.length];
+    next.focus();
+    show(next);
+  });
+}
+const picker = document.querySelector('.picker');
+if (picker) tabs(picker);
+const ruleTabs = document.querySelector('.rules__tabs');
+if (ruleTabs) tabs(ruleTabs);
+
+/* ---------- Bestiario por niveles: las cartas se revelan al cambiar de nivel ---------- */
+function filterMonstersByLevel(level, animate = true) {
+  const shown = [];
+  document.querySelectorAll('.monster').forEach((card) => {
+    const on = Number(card.dataset.level) === level;
+    card.hidden = !on;
+    if (on) shown.push(card);
+  });
   document.querySelectorAll('.level').forEach((tab) => {
     const on = Number(tab.dataset.level) === level;
     tab.setAttribute('aria-selected', String(on));
     tab.tabIndex = on ? 0 : -1;
   });
+  if (!animate || reduceMotion()) return;
+  shown.forEach((card, i) => { card.classList.add('is-face-down'); card.style.setProperty('--i', i); });
+  requestAnimationFrame(() => requestAnimationFrame(() => shown.forEach((card) => card.classList.remove('is-face-down'))));
 }
-// Flechas izquierda/derecha entre pestañas
 document.querySelector('.levels')?.addEventListener('keydown', (e) => {
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-  const tabs = [...document.querySelectorAll('.level')];
-  const i = tabs.indexOf(document.activeElement);
-  const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+  const items = [...document.querySelectorAll('.level')];
+  const i = items.indexOf(document.activeElement);
+  const next = items[(i + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length];
   next.focus();
   filterMonstersByLevel(Number(next.dataset.level));
 });
-
-/* ---------- Reglas en pestañas ---------- */
-const ruleTabs = [...document.querySelectorAll('.rules__tabs [role="tab"]')];
-function showRule(tab) {
-  ruleTabs.forEach((t) => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-  });
+// La primera revelación ocurre cuando el bestiario entra en pantalla
+const bestiary = document.getElementById('bestiario');
+if (bestiary && !reduceMotion()) {
+  document.querySelectorAll('.monster[data-level="1"]').forEach((c) => c.classList.add('is-face-down'));
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    filterMonstersByLevel(Number(document.querySelector('.level[aria-selected="true"]').dataset.level));
+  }, { threshold: 0.25 }).observe(bestiary);
 }
-ruleTabs.forEach((t) => t.addEventListener('click', () => showRule(t)));
-document.querySelector('.rules__tabs')?.addEventListener('keydown', (e) => {
-  const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-  if (!(e.key in keys)) return;
-  e.preventDefault();
-  const i = ruleTabs.indexOf(document.activeElement);
-  const next = ruleTabs[(i + keys[e.key] + ruleTabs.length) % ruleTabs.length];
-  next.focus();
-  showRule(next);
-});
 
 /* ---------- Tirada de prueba ---------- */
 const form = document.getElementById('roller');
@@ -71,7 +96,7 @@ const els = {
   odds: document.getElementById('odds'),
   roll: document.getElementById('roll'),
   result: document.getElementById('result'),
-  dice: [...document.querySelectorAll('.die')],
+  dice: [...document.querySelectorAll('.die3d')],
 };
 const opName = { runner: 'Runner', hacker: 'Hacker', exop: 'Ex-Op' };
 
@@ -98,51 +123,65 @@ function update() {
   els.odds.innerHTML = `Probabilidad de victoria: <span class="num">${pct(odds(target, bonus))}</span>`;
 }
 
-function setDie(el, v) {
+// Giro que deja de frente cada cara (rotateX, rotateY), con una ligera inclinación para que se vea el cubo
+const FACE = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+function throwDie(el, v) {
+  const n = (Number(el.dataset.turns) || 0) + 2;
+  el.dataset.turns = n;
   el.dataset.v = v;
-  el.classList.remove('is-rolling');
-  void el.offsetWidth; // reinicia la animación
-  el.classList.add('is-rolling');
+  const [x, y] = FACE[v];
+  const cube = el.querySelector('.cube');
+  cube.style.setProperty('--rx', `${x - 14 + 360 * n}deg`);
+  cube.style.setProperty('--ry', `${y + 18 + 360 * n}deg`);
 }
 
 function roll() {
   const { op, m, bonus, target } = state();
   const d = () => 1 + Math.floor(Math.random() * 6);
   const a = d(), b = d(), total = a + b + bonus;
-  setDie(els.dice[0], a);
-  setDie(els.dice[1], b);
+  const [dA, dB, dPen] = els.dice;
+  throwDie(dA, a);
+  throwDie(dB, b);
   const rows = document.querySelectorAll('#penalty tbody tr');
   rows.forEach((r) => r.classList.remove('is-hit'));
   const sum = bonus ? `${a} + ${b} + ${bonus} = ${total}` : `${a} + ${b} = ${total}`;
+  dA.setAttribute('aria-label', `Primer dado: ${a}`);
+  dB.setAttribute('aria-label', `Segundo dado: ${b}`);
   if (total >= target) {
-    setDie(els.dice[2], 0);
+    dPen.setAttribute('data-idle', '');
+    dPen.setAttribute('aria-label', 'Dado de penalización: no se lanza');
     els.result.textContent = `${sum}, frente a ${target}. Victoria: ${opName[op]} se lleva un tesoro y la sala de ${m.name} queda limpia.`;
     form.dataset.outcome = 'win';
   } else {
     const pen = d();
-    setDie(els.dice[2], pen);
+    dPen.removeAttribute('data-idle');
+    throwDie(dPen, pen);
+    dPen.setAttribute('aria-label', `Dado de penalización: ${pen}`);
     const row = [...rows].find((r) => { const [lo, hi] = r.dataset.range.split('-').map(Number); return pen >= lo && pen <= hi; });
     row?.classList.add('is-hit');
     const what = pen <= 3 ? 'herida grave, pierdes el 10 % de tus créditos' : pen <= 5 ? 'herida leve, pierdes el 5 %' : 'escapas sin perder nada';
-    els.result.textContent = `${sum}, frente a ${target}. Derrota. Dado de penalización: ${pen}, ${what}. Retrocedes una casilla.`;
+    els.result.textContent = `${sum}, frente a ${target}. Derrota. Penalización: ${pen}, ${what}. Retrocedes una casilla.`;
     form.dataset.outcome = 'lose';
   }
 }
 
-form.addEventListener('change', update);
-els.bonus.addEventListener('input', update);
-els.roll.addEventListener('click', roll);
+if (form) {
+  els.dice[2].setAttribute('data-idle', '');
+  form.addEventListener('change', update);
+  els.bonus.addEventListener('input', update);
+  els.roll.addEventListener('click', roll);
 
-// Pulsar una carta del bestiario la lleva a la tirada
-document.querySelectorAll('[data-monster]').forEach((btn) => btn.addEventListener('click', () => {
-  els.monster.value = btn.dataset.monster;
+  // Pulsar una carta del bestiario la lleva a la tirada
+  document.querySelectorAll('[data-monster]').forEach((btn) => btn.addEventListener('click', () => {
+    els.monster.value = btn.dataset.monster;
+    update();
+    form.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+    els.roll.focus({ preventScroll: true });
+  }));
   update();
-  form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-  els.roll.focus({ preventScroll: true });
-}));
+}
 
-filterMonstersByLevel(1);
-update();
+filterMonstersByLevel(1, false);
 
 // Los manejadores inline del HTML necesitan estas funciones en window
 Object.assign(window, { toggleMobileMenu, closeMobileMenu, filterMonstersByLevel });
