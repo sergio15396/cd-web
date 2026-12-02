@@ -6,13 +6,13 @@ Rediseño de [cyberdungeon-web](https://github.com/sergio15396/cyberdungeon-web)
 
 ## Qué hay
 
-- **Recorrido 3D:** el tablero real del juego (50 × 30 casillas) extruido con Three.js: muros a una sola altura, las 80 salas con sus puertas y su carta boca abajo, y las fichas de Runner, Hacker y Ex-Op en el Main Hall, en una planta alta de su edificio (con acceso a la calle) dentro de una ciudad a su misma escala: manzanas, avenidas con pasos de cebra y líneas de detención, tráfico que cede el paso y guarda distancias, gente por las aceras, portales, farolas, neones y azoteas con barandilla, caseta, depósitos, placas, antenas y chimeneas con humo. Al hacer scroll, la cámara baja al hall y la carta de Aegis se levanta en su sala. El scroll es nativo y la escena solo se dibuja cuando cambia.
+- **Recorrido 3D:** el tablero real del juego (50 × 30 casillas) extruido con Three.js: muros a una sola altura, las 80 salas con sus puertas y su carta boca abajo, y las fichas de Runner, Hacker y Ex-Op en el Main Hall, en una planta alta de su edificio, cuyo contorno sigue el del tablero original con sus salientes y su muesca (con acceso a la calle) dentro de una ciudad a su misma escala: edificios de planta variada (en L, achaflanados, en U, escalonados y torres con retranqueos), avenidas con pasos de cebra y líneas de detención, tráfico que cede el paso y guarda distancias, gente por las aceras, portales, farolas, neones y azoteas con barandilla, caseta, depósitos, placas, antenas y chimeneas con humo denso e irregular. Sin sombras proyectadas sobre el tablero. Al hacer scroll, la cámara baja al hall y la carta de Aegis se levanta en su sala. El scroll es nativo y la escena solo se dibuja cuando cambia.
 - **Operativos:** selector con el arte de cada personaje, sus medidores de movimiento y objetivo, y su habilidad.
-- **Combate:** cómo se resuelve una tirada en cuatro pasos, con la carta de Aegis, dados 3D que giran con el scroll y la tabla de penalización.
+- **Combate:** cómo se resuelve una tirada en cuatro pasos, con la carta de Oracle (nivel 4, pide un 9 al Runner), dados 3D que el visitante lanza con un botón y la tabla de penalización.
 - **Monstruos:** los 24 monstruos por nivel, con el código del mazo (M-01…M-06) en su color; las cartas se dan la vuelta al elegir nivel y al pulsarlas.
 - **Reglas:** movimiento, tesoros, salas, tablero, interfaz y multijugador.
 
-- **Movimiento:** indicador de progreso tipo ascensor, operativos que cambian con el scroll, titulares que se decodifican, dados que ruedan solos y cartas que se reparten.
+- **Movimiento:** indicador de progreso tipo ascensor, operativos que cambian con el scroll, titulares que se decodifican, una losa de color que viaja de izquierda a derecha con cada operativo y cartas que se reparten.
 
 ## Accesibilidad y rendimiento
 

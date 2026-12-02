@@ -42,7 +42,7 @@ function init() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = !small.matches;
+  renderer.shadowMap.enabled = false; // sin sombras proyectadas: el tablero se lee limpio
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // La luz no se mueve: el mapa de sombras se calcula una vez y solo se rehace cuando se mueve la carta
   renderer.shadowMap.autoUpdate = false;
@@ -112,9 +112,11 @@ function init() {
   const topMat = new THREE.MeshStandardMaterial({ color: C.wallTop, map: wallTop(), roughness: 0.55, metalness: 0.45 });
   const R = WALL_RES, X0 = -W / 2, Z0 = -H / 2;
   const rects = WALL_RECTS.map(([x, y, w, h]) => [X0 + x * R, Z0 + y * R, w * R, h * R]);
-  // Marco exterior del tablero
-  const F = 0.5;
-  rects.push([X0 - F, Z0 - F, W + 2 * F, F], [X0 - F, Z0 + H, W + 2 * F, F], [X0 - F, Z0, F, H], [X0 + W, Z0, F, H]);
+  // Contorno del tablero original: una franja arriba, dos salientes abajo y la muesca del lado derecho
+  // (la muesca ya es un hueco en el muro de la imagen). Mismas casillas que la imagen, sin marco añadido.
+  rects.push([X0, Z0 - 1, W, 1.06], [X0 + 1, Z0 + H - 0.06, 19, 1.06], [X0 + 32, Z0 + H - 0.06, 5, 1.06]);
+  const OUTLINE = [[0, -1], [48, -1], [48, 12], [47, 12], [47, 13], [48, 13], [48, 27], [37, 27], [37, 28], [32, 28], [32, 27], [20, 27], [20, 28], [1, 28], [1, 27], [0, 27]]
+    .map(([i, j]) => [X0 + i, Z0 + j]);
   const sides = { pos: [], nrm: [], uv: [], idx: [] }, tops = { pos: [], nrm: [], uv: [], idx: [] };
   const quad = (b, pts, n, uvs) => {
     const o = b.pos.length / 3;
@@ -162,7 +164,7 @@ function init() {
 
   // La ciudad a la misma escala: el complejo es un edificio más, con su acera y avenidas alrededor
   const sideTiles = floorTile();
-  const city = buildCity({ C, board: [W / 2 + 0.5 + 2.5, H / 2 + 0.5 + 2.5], podium: [W / 2 + 0.5, H / 2 + 0.5, LIFT], tiles: sideTiles, small: small.matches });
+  const city = buildCity({ C, board: [W / 2 + 0.5 + 2.5, H / 2 + 0.5 + 2.5], podium: { outline: OUTLINE, height: LIFT, front: Z0 + H }, tiles: sideTiles, small: small.matches });
   scene.add(city.group);
 
 

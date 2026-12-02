@@ -1,7 +1,7 @@
 // La ciudad alrededor del complejo, a la misma escala: una planta del complejo mide 1 unidad.
 // El complejo ocupa una planta alta de su edificio; abajo, el vestíbulo con su acceso a la calle.
-// Manzanas con avenidas, pasos de cebra y marcas que se cortan en los cruces, semáforos que ordenan
-// el tráfico, farolas, neones, azoteas con depósitos, máquinas, placas y vallas luminosas, y gente
+// Manzanas con avenidas, pasos de cebra y marcas que se cortan en los cruces, prioridad alterna en
+// los cruces, farolas, neones, azoteas con depósitos, máquinas, placas y vallas luminosas, y gente
 // paseando por las aceras. Casi todo es geometría fusionada o instanciada: pocas llamadas de dibujo.
 import * as THREE from 'three';
 
@@ -101,6 +101,29 @@ class Merge {
     this.quad([[x, y0, z], [x, y0, z1], [x, y1, z1], [x, y1, z]], [-1, 0, 0], [[z * s, y0 * s], [z1 * s, y0 * s], [z1 * s, y1 * s], [z * s, y1 * s]]);
     if (top) this.quad([[x, y1, z1], [x1, y1, z1], [x1, y1, z], [x, y1, z]], [0, 1, 0], [[x * s, -z1 * s], [x1 * s, -z1 * s], [x1 * s, -z * s], [x * s, -z * s]]);
   }
+  // Prisma de planta poligonal (lados rectos u oblicuos): la fachada corre por el perímetro sin costuras
+  prism(poly, y0, y1, s = 0.5) {
+    let u = 0;
+    poly.forEach(([ax, az], k) => {
+      const [bx, bz] = poly[(k + 1) % poly.length];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 1e-4) return;
+      const n = [-(bz - az) / len, 0, (bx - ax) / len];
+      this.quad([[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az]], n, [[u * s, y0 * s], [(u + len) * s, y0 * s], [(u + len) * s, y1 * s], [u * s, y1 * s]]);
+      u += len;
+    });
+  }
+  // Tapa horizontal de un polígono (azoteas y techos), UV en unidades de mundo × s
+  cap(poly, y, s = 1) {
+    const tris = THREE.ShapeUtils.triangulateShape(poly.map(([x, z]) => new THREE.Vector2(x, z)), []);
+    const o = this.pos.length / 3;
+    poly.forEach(([x, z]) => { this.pos.push(x, y, z); this.nrm.push(0, 1, 0); this.uv.push(x * s, -z * s); });
+    tris.forEach(([a, b, c]) => {
+      const [ax, az] = poly[a], [bx, bz] = poly[b], [cx, cz] = poly[c];
+      const up = (bz - az) * (cx - ax) - (bx - ax) * (cz - az); // componente y de (b-a)×(c-a)
+      if (up >= 0) this.idx.push(o + a, o + b, o + c); else this.idx.push(o + a, o + c, o + b);
+    });
+  }
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
@@ -118,6 +141,44 @@ function intervals(half, road, sizes, limit) {
   a = -half - road; k = 2;
   while (a > -limit) { const s = sizes[k++ % sizes.length]; out.push([a - s, a]); a -= s + road; }
   return out.sort((p, q) => p[0] - q[0]);
+}
+
+// Orientación de los polígonos: la que da normales hacia fuera con prism()
+function orient(poly) {
+  let a = 0;
+  poly.forEach(([x0, z0], k) => { const [x1, z1] = poly[(k + 1) % poly.length]; a += x0 * z1 - x1 * z0; });
+  return a > 0 ? poly.slice().reverse() : poly;
+}
+// Plantas variadas: rectángulo, L, esquinas achaflanadas, patio abierto en U o escalonada.
+// Devuelve el polígono y un rectángulo libre donde caben las máquinas de la azotea.
+function footprint(x0, z0, x1, z1, kind, r) {
+  const w = x1 - x0, d = z1 - z0;
+  if (kind === 'L' && w > 8 && d > 8) {
+    const cw = w * (0.35 + r() * 0.2), cd = d * (0.35 + r() * 0.2), c = Math.floor(r() * 4);
+    const P = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+    const cut = c === 0 ? [[x1 - cw, z0], [x1 - cw, z0 + cd], [x1, z0 + cd]] : null;
+    let poly;
+    if (c === 0) poly = [[x0, z0], ...cut, [x1, z1], [x0, z1]];
+    else if (c === 1) poly = [[x0, z0], [x1, z0], [x1, z1 - cd], [x1 - cw, z1 - cd], [x1 - cw, z1], [x0, z1]];
+    else if (c === 2) poly = [[x0, z0], [x1, z0], [x1, z1], [x0 + cw, z1], [x0 + cw, z1 - cd], [x0, z1 - cd]];
+    else poly = [[x0, z0 + cd], [x0 + cw, z0 + cd], [x0 + cw, z0], [x1, z0], [x1, z1], [x0, z1]];
+    void P;
+    const safe = c === 0 || c === 3 ? [x0, z0 + cd, x1, z1] : [x0, z0, x1, z1 - cd];
+    return { poly: orient(poly), safe };
+  }
+  if (kind === 'chamfer' && w > 6 && d > 6) {
+    const c = Math.min(w, d) * (0.18 + r() * 0.12);
+    return { poly: orient([[x0 + c, z0], [x1 - c, z0], [x1, z0 + c], [x1, z1 - c], [x1 - c, z1], [x0 + c, z1], [x0, z1 - c], [x0, z0 + c]]), safe: [x0 + c * 0.7, z0 + c * 0.7, x1 - c * 0.7, z1 - c * 0.7] };
+  }
+  if (kind === 'U' && w > 12 && d > 10) {
+    const nw = w * 0.34, nd = d * 0.4, nx = x0 + (w - nw) / 2;
+    return { poly: orient([[x0, z0], [x1, z0], [x1, z1], [nx + nw, z1], [nx + nw, z1 - nd], [nx, z1 - nd], [nx, z1], [x0, z1]]), safe: [x0, z0, x1, z1 - nd] };
+  }
+  if (kind === 'step' && w > 9 && d > 9) {
+    const sw = w * 0.5, sd = d * (0.25 + r() * 0.15);
+    return { poly: orient([[x0, z0 + sd], [x0 + sw, z0 + sd], [x0 + sw, z0], [x1, z0], [x1, z1 - sd], [x1 - sw, z1 - sd], [x1 - sw, z1], [x0, z1]]), safe: [x0, z0 + sd, x1, z1 - sd] };
+  }
+  return { poly: orient([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]), safe: [x0, z0, x1, z1] };
 }
 
 export function buildCity({ C, board, podium, tiles, small }) {
@@ -144,27 +205,32 @@ export function buildCity({ C, board, podium, tiles, small }) {
     { tex: facadeTextures(31, palette, 0.55), color: C.metal },
   ];
   const facades = VARIANTS.map(() => new Merge());
-  const walk = new Merge(), roofs = new Merge(), parapets = new Merge();
+  const walk = new Merge(), roofs = new Merge();
   const roofBoxes = [], tanks = [], antennas = [], signs = [], panels = [], lamps = [], blocks = [];
-  const posts = [], rails = [], huts = [], chimneys = [], doors = [];
+  const posts = [], rails = [], curbs = [], huts = [], chimneys = [], doors = [];
   // Azotea con baldosa: coordenadas de textura en unidades de mundo, una baldosa por unidad
-  const roofQuad = (x0, z0, x1, z1, y) => roofs.quad([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], [0, 1, 0], [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]]);
-  // Borde de azotea: bordillo bajo y barandilla de postes con pasamanos
-  const parapet = (x0, z0, x1, z1, y) => {
-    const t = 0.16, h = 0.18;
-    parapets.box(x0, z0, x1 - x0, t, y, y + h); parapets.box(x0, z1 - t, x1 - x0, t, y, y + h);
-    parapets.box(x0, z0, t, z1 - z0, y, y + h); parapets.box(x1 - t, z0, t, z1 - z0, y, y + h);
-    const H = y + 0.75, o = 0.08;
-    rails.push([(x0 + x1) / 2, H, z0 + o, x1 - x0, 0], [(x0 + x1) / 2, H, z1 - o, x1 - x0, 0], [x0 + o, H, (z0 + z1) / 2, z1 - z0, 1], [x1 - o, H, (z0 + z1) / 2, z1 - z0, 1]);
-    for (let x = x0 + o; x <= x1 - o + 0.01; x += 1.2) posts.push([x, y, z0 + o], [x, y, z1 - o]);
-    for (let z = z0 + o + 1.2; z < z1 - o; z += 1.2) posts.push([x0 + o, y, z], [x1 - o, y, z]);
+  const roofPoly = (poly, y) => roofs.cap(poly, y + 0.01);
+  // Borde de azotea: bordillo bajo por todo el perímetro y barandilla de postes con pasamanos
+  const parapet = (poly, y) => {
+    const t = 0.16, h = 0.18, H = y + 0.75;
+    poly.forEach(([ax, az], k) => {
+      const [bx, bz] = poly[(k + 1) % poly.length];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 0.3) return;
+      const ux = (bx - ax) / len, uz = (bz - az) / len, nx = uz, nz = -ux; // hacia dentro
+      const ang = Math.atan2(ux, uz);
+      curbs.push([(ax + bx) / 2 + nx * t / 2, y + h / 2, (az + bz) / 2 + nz * t / 2, len, h, t, ang]);
+      rails.push([(ax + bx) / 2 + nx * 0.08, H, (az + bz) / 2 + nz * 0.08, len, ang]);
+      const n = Math.max(1, Math.round(len / 1.2));
+      for (let i = 0; i < n; i++) posts.push([ax + ux * (i * len / n) + nx * 0.08, y, az + uz * (i * len / n) + nz * 0.08]);
+    });
   };
-  const roofKit = (x0, z0, x1, z1, y, tall) => {
-    parapet(x0, z0, x1, z1, y);
+  const roofKit = (poly, [x0, z0, x1, z1], y, tall) => {
+    parapet(poly, y);
     const w = x1 - x0, d = z1 - z0;
     const at = (m) => [x0 + m + r() * Math.max(0, w - 2 * m), z0 + m + r() * Math.max(0, d - 2 * m)];
     // Caseta de la escalera, con su puerta
-    const [hx0, hz0] = at(2.2); huts.push([hx0, y, hz0]);
+    const [hx0, hz0] = at(Math.min(2.2, Math.min(w, d) / 2 - 0.2)); huts.push([hx0, y, hz0]);
     for (let k = 0; k < 3; k++) if (r() < 0.75) { const [ax, az] = at(1.6); roofBoxes.push([ax, y, az, 0.8 + r() * 1.4, 0.45 + r() * 0.6, 0.8 + r() * 1.1]); }
     if (r() < 0.5) { const [tx, tz] = at(2); tanks.push([tx, y, tz]); }
     for (let k = 0; k < (w * d > 120 ? 2 : 1); k++) { const [cx0, cz0] = at(1.5); chimneys.push([cx0, y, cz0, 1 + r() * 0.8]); }
@@ -191,30 +257,48 @@ export function buildCity({ C, board, podium, tiles, small }) {
       const bw = su * W - (su < 1 ? gap / 2 : 0), bd = sv * D - (sv < 1 ? gap / 2 : 0);
       const floors = Math.max(2, Math.round(near ? 3 + r() * 9 : 6 + Math.min(1, dist / 120) * 30 * (0.4 + r())));
       const f = facades[Math.floor(r() * facades.length)];
-      if (floors > 14 && r() < 0.7) {
-        const pd = 3 + Math.round(r() * 3);
-        f.box(bx, bz, bw, bd, 0, pd, FACADE_UV, false);
-        const ix = bw * 0.2, iz = bd * 0.2;
-        f.box(bx + ix, bz + iz, bw - ix * 2, bd - iz * 2, pd, floors, FACADE_UV, false);
-        roofQuad(bx, bz, bx + bw, bz + bd, pd + 0.01);
-        parapet(bx, bz, bx + bw, bz + bd, pd);
-        roofQuad(bx + ix, bz + iz, bx + bw - ix, bz + bd - iz, floors + 0.01);
-        roofKit(bx + ix, bz + iz, bx + bw - ix, bz + bd - iz, floors, true);
+      const kinds = ['rect', 'L', 'chamfer', 'U', 'step', 'L', 'chamfer'];
+      const base = footprint(bx, bz, bx + bw, bz + bd, kinds[Math.floor(r() * kinds.length)], r);
+      if (floors > 12 && r() < 0.8) {
+        // Torre sobre zócalo, a veces con un segundo retranqueo: cada cuerpo con su propia planta
+        const pd = 3 + Math.round(r() * 4);
+        f.prism(base.poly, 0, pd, FACADE_UV);
+        roofPoly(base.poly, pd); parapet(base.poly, pd);
+        const [sx0, sz0, sx1, sz1] = base.safe;
+        const ix = (sx1 - sx0) * (0.12 + r() * 0.12), iz = (sz1 - sz0) * (0.12 + r() * 0.12);
+        const off = (r() - 0.5) * ix;
+        let tower = footprint(sx0 + ix + off, sz0 + iz, sx1 - ix + off, sz1 - iz, r() < 0.5 ? 'chamfer' : kinds[Math.floor(r() * kinds.length)], r);
+        let top = floors;
+        if (floors > 20 && r() < 0.6) {
+          const mid = Math.round(pd + (floors - pd) * (0.55 + r() * 0.2));
+          f.prism(tower.poly, pd, mid, FACADE_UV);
+          roofPoly(tower.poly, mid); parapet(tower.poly, mid);
+          const [tx0, tz0, tx1, tz1] = tower.safe;
+          const jx = (tx1 - tx0) * 0.18, jz = (tz1 - tz0) * 0.18;
+          tower = footprint(tx0 + jx, tz0 + jz, tx1 - jx, tz1 - jz, r() < 0.5 ? 'chamfer' : 'rect', r);
+          f.prism(tower.poly, mid, top, FACADE_UV);
+        } else f.prism(tower.poly, pd, top, FACADE_UV);
+        roofPoly(tower.poly, top);
+        roofKit(tower.poly, tower.safe, top, true);
       } else {
-        f.box(bx, bz, bw, bd, 0, floors, FACADE_UV, false);
-        roofQuad(bx, bz, bx + bw, bz + bd, floors + 0.01);
-        roofKit(bx, bz, bx + bw, bz + bd, floors, false);
+        f.prism(base.poly, 0, floors, FACADE_UV);
+        roofPoly(base.poly, floors);
+        roofKit(base.poly, base.safe, floors, false);
       }
-      // Portales a pie de calle: uno o dos por edificio, en caras que dan a la acera
-      for (let k = 0; k < (bw + bd > 30 ? 2 : 1); k++) {
-        const face = Math.floor(r() * 4), u = 0.25 + r() * 0.5;
-        doors.push(face === 0 ? [bx + bw * u, bz + bd + 0.02, 0] : face === 1 ? [bx + bw * u, bz - 0.02, Math.PI] : face === 2 ? [bx + bw + 0.02, bz + bd * u, Math.PI / 2] : [bx - 0.02, bz + bd * u, -Math.PI / 2]);
+      // Portales a pie de calle, en lados rectos de la planta baja
+      const sides = base.poly.map((a, k) => [a, base.poly[(k + 1) % base.poly.length]]).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 3 && (a[0] === b[0] || a[1] === b[1]));
+      for (let k = 0; k < (bw + bd > 30 ? 2 : 1) && sides.length; k++) {
+        const [[ax, az], [qx, qz]] = sides[Math.floor(r() * sides.length)];
+        const t = 0.3 + r() * 0.4, len = Math.hypot(qx - ax, qz - az);
+        const ux = (qx - ax) / len, uz = (qz - az) / len;
+        doors.push([ax + (qx - ax) * t - uz * 0.02, az + (qz - az) * t + ux * 0.02, Math.atan2(-uz, ux)]);
       }
-      // Neón vertical en una fachada
-      if (r() < 0.6) {
-        const face = Math.floor(r() * 4), hgt = Math.min(floors - 1, 3 + r() * 5), y = 1 + r() * Math.max(0, floors - hgt - 2);
-        const at = face === 0 ? [bx + bw * (0.2 + r() * 0.6), bz + bd + 0.12, 0] : face === 1 ? [bx + bw * (0.2 + r() * 0.6), bz - 0.12, Math.PI] : face === 2 ? [bx + bw + 0.12, bz + bd * (0.2 + r() * 0.6), Math.PI / 2] : [bx - 0.12, bz + bd * (0.2 + r() * 0.6), -Math.PI / 2];
-        if (hgt > 2) signs.push([at[0], y + hgt / 2, at[1], at[2], hgt, Math.floor(r() * 2)]);
+      // Neón vertical en un lado recto
+      if (r() < 0.6 && sides.length) {
+        const [[ax, az], [qx, qz]] = sides[Math.floor(r() * sides.length)];
+        const t = 0.2 + r() * 0.6, len = Math.hypot(qx - ax, qz - az), ux = (qx - ax) / len, uz = (qz - az) / len;
+        const hgt = Math.min(floors - 1, 3 + r() * 5), y = 1 + r() * Math.max(0, Math.min(floors, 8) - hgt - 1);
+        if (hgt > 2) signs.push([ax + (qx - ax) * t - uz * 0.12, y + hgt / 2, az + (qz - az) * t + ux * 0.12, Math.atan2(-uz, ux), hgt, Math.floor(r() * 2)]);
       }
     });
   }));
@@ -222,14 +306,15 @@ export function buildCity({ C, board, podium, tiles, small }) {
   // ---------- Vestíbulo del complejo: plantas bajas con el acceso al sur ----------
   const entrance = [];
   if (podium) {
-    const [px, pz, ph] = podium;
-    const f = facades[1];
-    f.box(-px, -pz, px * 2, pz * 2, 0, ph, FACADE_UV, false);
-    const EW = 9, ED = 0.6; // acceso hundido
-    entrance.push(['glass', 0, ph * 0.4, pz + 0.01, EW * 0.6, ph * 0.72]);
-    entrance.push(['canopy', 0, 1.58, pz + 0.35, 4.2, 0.7]);
-    entrance.push(['sign', 0, 1.82, pz + 0.03, 5.6, 0.36]);
-    void ED;
+    // Las plantas bajas siguen el contorno del tablero, con sus escalones y su muesca
+    const { outline, height: ph, front: pz } = podium;
+    const poly = orient(outline);
+    facades[1].prism(poly, 0, ph, FACADE_UV);
+    roofs.cap(poly, ph - 0.005);
+    // Puerta de cristal más estrecha que la marquesina que la cubre
+    entrance.push(['glass', 0, 0.62, pz + 0.01, 2.4, 1.24]);
+    entrance.push(['canopy', 0, 1.42, pz + 0.4, 4.2, 0.8]);
+    entrance.push(['sign', 0, 1.78, pz + 0.03, 5.6, 0.36]);
   }
 
   const buildingMats = VARIANTS.map((vr) => new THREE.MeshStandardMaterial({ color: vr.color, map: vr.tex.map, emissive: 0xffffff, emissiveMap: vr.tex.emissiveMap, emissiveIntensity: 0.75, roughness: 0.65, metalness: 0.35 }));
@@ -237,11 +322,9 @@ export function buildCity({ C, board, podium, tiles, small }) {
   const roofMat = new THREE.MeshStandardMaterial({ color: C.road.clone().lerp(C.wall, 0.5), map: tiles, roughness: 0.9, metalness: 0.15 });
   const roofMesh = new THREE.Mesh(roofs.geometry(), roofMat);
   roofMesh.receiveShadow = true;
-  const parapetMesh = new THREE.Mesh(parapets.geometry(), new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.7, metalness: 0.3 }));
-  parapetMesh.castShadow = true;
   const walkMesh = new THREE.Mesh(walk.geometry(), new THREE.MeshStandardMaterial({ color: C.corridor, map: tiles, roughness: 0.8, metalness: 0.1 }));
   walkMesh.receiveShadow = true;
-  group.add(roofMesh, parapetMesh, walkMesh);
+  group.add(roofMesh, walkMesh);
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), e = new THREE.Euler();
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -263,32 +346,45 @@ export function buildCity({ C, board, podium, tiles, small }) {
   inst(box, metalMat, panels, ([x, y, z]) => { p.set(x, y + 0.35, z); q.setFromEuler(e.set(-0.5, 0, 0)); s.set(1.2, 0.05, 2.2); });
   inst(new THREE.CylinderGeometry(0.05, 0.08, 1, 6), metalMat, antennas, ([x, y, z, h]) => { p.set(x, y + h / 2, z); q.identity(); s.set(1, h, 1); });
   inst(box, metalMat, posts, ([x, y, z]) => { p.set(x, y + 0.4, z); q.identity(); s.set(0.05, 0.8, 0.05); });
-  inst(box, metalMat, rails, ([x, y, z, len, axis]) => { p.set(x, y, z); q.identity(); s.set(axis ? 0.06 : len, 0.06, axis ? len : 0.06); });
+  inst(box, metalMat, rails, ([x, y, z, len, ang]) => { p.set(x, y, z); q.setFromEuler(e.set(0, ang, 0)); s.set(0.06, 0.06, len); });
+  inst(box, new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.7, metalness: 0.3 }), curbs, ([x, y, z, len, h, t, ang]) => { p.set(x, y, z); q.setFromEuler(e.set(0, ang, 0)); s.set(t, h, len); });
   inst(box, darkMat, huts, ([x, y, z]) => { p.set(x, y + 1.1, z); q.identity(); s.set(1.8, 2.2, 1.4); });
   inst(box, new THREE.MeshStandardMaterial({ color: C.road, roughness: 0.6, metalness: 0.4 }), huts, ([x, y, z]) => { p.set(x, y + 0.85, z + 0.71); q.identity(); s.set(0.7, 1.6, 0.03); });
   inst(box, new THREE.MeshStandardMaterial({ color: C.wallTop, roughness: 0.8, metalness: 0.2 }), chimneys, ([x, y, z, h]) => { p.set(x, y + h / 2, z); q.identity(); s.set(0.42, h, 0.42); });
 
-  // Humo de las chimeneas: bocanadas que suben, se abren y se desvanecen con el viento
-  const PUFFS = 7;
+  // Humo de las chimeneas: muchas bocanadas de tamaño, ritmo y deriva distintos; el viento las tuerce
+  // y una turbulencia lenta las deshilacha, así ninguna columna se parece a otra.
+  const PUFFS = small ? 10 : 18;
+  const N = chimneys.length * PUFFS;
   const smokeGeo = new THREE.BufferGeometry();
-  smokeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(chimneys.length * PUFFS * 3), 3));
-  smokeGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(chimneys.length * PUFFS), 1));
-  smokeGeo.setAttribute('aAlpha', new THREE.BufferAttribute(new Float32Array(chimneys.length * PUFFS), 1));
+  smokeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  smokeGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(N), 1));
+  smokeGeo.setAttribute('aAlpha', new THREE.BufferAttribute(new Float32Array(N), 1));
+  const seeds = new Float32Array(N * 4).map(() => r());
+  smokeGeo.setAttribute('aSeed', new THREE.BufferAttribute(seeds.filter((_, i) => i % 4 === 0), 1));
+  const smokeRate = chimneys.map(() => 0.1 + r() * 0.08);
   const smoke = new THREE.Points(smokeGeo, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uColor: { value: C.muted.clone().multiplyScalar(0.55) } },
-    vertexShader: 'attribute float aSize; attribute float aAlpha; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * (420.0 / -mv.z); vA = aAlpha; }',
-    fragmentShader: 'uniform vec3 uColor; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d) * vA; if (a < 0.01) discard; gl_FragColor = vec4(uColor, a); }',
+    uniforms: { uColor: { value: C.muted.clone().multiplyScalar(0.68) } },
+    vertexShader: 'attribute float aSize; attribute float aAlpha; attribute float aSeed; varying float vA; varying float vS; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * (420.0 / -mv.z); vA = aAlpha; vS = aSeed; }',
+    fragmentShader: 'uniform vec3 uColor; varying float vA; varying float vS; void main(){ vec2 c = gl_PointCoord - 0.5; float n = sin(c.x * 13.0 + vS * 40.0) * sin(c.y * 11.0 - vS * 23.0) * 0.09 + sin((c.x + c.y) * 21.0 + vS * 9.0) * 0.04; float d = length(c) + n; float a = smoothstep(0.5, 0.05, d) * vA; if (a < 0.01) discard; gl_FragColor = vec4(uColor * (0.85 + vS * 0.3), a); }',
   }));
   smoke.frustumCulled = false;
   group.add(smoke);
   const placeSmoke = (time) => {
     const pos = smokeGeo.attributes.position.array, size = smokeGeo.attributes.aSize.array, alpha = smokeGeo.attributes.aAlpha.array;
+    const gust = 1 + Math.sin(time * 0.37) * 0.35 + Math.sin(time * 1.1) * 0.15;
     chimneys.forEach(([x, y, z, h], c) => {
       for (let k = 0; k < PUFFS; k++) {
-        const ph = (time * 0.18 + k / PUFFS + c * 0.137) % 1, i = c * PUFFS + k;
-        pos[i * 3] = x + ph * 1.6; pos[i * 3 + 1] = y + h + 0.2 + ph * 3.2; pos[i * 3 + 2] = z + ph * 0.6;
-        size[i] = 0.5 + ph * 1.8; alpha[i] = Math.sin(ph * Math.PI) * 0.32;
+        const i = c * PUFFS + k, s0 = seeds[i * 4], s1 = seeds[i * 4 + 1], s2 = seeds[i * 4 + 2], s3 = seeds[i * 4 + 3];
+        const ph = (time * smokeRate[c] * (0.8 + s0 * 0.4) + k / PUFFS + s1 * 0.05 + c * 0.137) % 1;
+        const rise = Math.pow(ph, 0.8);
+        const wob = Math.sin(time * (0.9 + s2) + k * 1.7 + c) * 0.45 * ph;
+        pos[i * 3] = x + (s2 - 0.5) * 0.25 + ph * ph * 2.4 * gust + wob;
+        pos[i * 3 + 1] = y + h + 0.1 + rise * (2.4 + s3 * 1.6);
+        pos[i * 3 + 2] = z + (s3 - 0.5) * 0.25 + ph * 0.7 + Math.cos(time * (0.7 + s1) + k) * 0.3 * ph;
+        size[i] = (0.8 + rise * 3.6) * (0.65 + s0 * 0.7);
+        alpha[i] = Math.pow(Math.sin(ph * Math.PI), 0.7) * (1 - ph * 0.35) * (0.42 + s1 * 0.3);
       }
     });
     smokeGeo.attributes.position.needsUpdate = smokeGeo.attributes.aSize.needsUpdate = smokeGeo.attributes.aAlpha.needsUpdate = true;

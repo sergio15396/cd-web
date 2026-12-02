@@ -153,14 +153,15 @@
     <section class="combate" id="combate">
       <div class="container combate__grid">
         <div class="combate__visual">
-          <img class="combate__card" src="img/cartas/n1-aegis.webp" alt="Carta de Aegis: tirada 4 para Runner, 4 para Hacker y 5 para Ex-Op" width="560" height="840" loading="lazy" decoding="async">
+          <img class="combate__card" src="img/cartas/n4-oracle.webp" alt="Carta de Oracle, nivel 4: tirada 9 para Runner, 10 para Hacker y 10 para Ex-Op" width="560" height="840" loading="lazy" decoding="async">
           <div class="roll-demo">
             <div class="dice dice--deco" aria-hidden="true">
           <div class="die3d die--a" data-v="3"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
           <div class="die3d die--b" data-v="4"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
           <div class="die3d die--pen" data-v="5"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
         </div>
-            <p class="roll-line" aria-hidden="true">&nbsp;</p>
+            <button type="button" class="btn roll-btn">Tirar dados</button>
+            <p class="roll-line" aria-live="polite">Oracle pide un 9 al Runner.</p>
           </div>
         </div>
         <div class="combate__text">
@@ -522,7 +523,7 @@
     </section>
 
     <!-- Cierre -->
-    <section class="final">
+    <section class="final" id="jugar">
       <div class="container final__grid">
         <div class="final__text">
           <h2 data-decode>La partida empieza en el Main Hall</h2>

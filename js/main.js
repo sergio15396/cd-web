@@ -145,15 +145,20 @@ function onScroll() {
     const p = Math.min(1, Math.max(0, (scrollY - opSection.offsetTop) / span));
     const i = Math.min(2, Math.floor(p * 3));
     opTabs.items.forEach((t, k) => t.style.setProperty('--p', Math.min(1, Math.max(0, p * 3 - k)).toFixed(3)));
+    opSection.style.setProperty('--slab', p.toFixed(4)); // la losa viaja de izquierda (Runner) a derecha (Ex-Op)
     if (i !== opIndex) { opIndex = i; opTabs.show(opTabs.items[i]); }
   }
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-function setPin() { opSection?.classList.toggle('is-pinned', pinnable()); onScroll(); }
+function setPin() {
+  opSection?.classList.toggle('is-pinned', pinnable());
+  if (!pinnable()) opSection?.style.removeProperty('--slab');
+  onScroll();
+}
 addEventListener('resize', setPin);
 setPin();
 
-/* ---------- Tirada de ejemplo: los dados ruedan solos cada vez que la sección aparece ---------- */
+/* ---------- Tirada de ejemplo: el visitante lanza los dados contra Oracle ---------- */
 const FACE = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
 function throwDie(el, v) {
   const n = (Number(el.dataset.turns) || 0) + 2;
@@ -167,7 +172,7 @@ const demo = document.querySelector('.roll-demo');
 if (demo) {
   const [dA, dB, dP] = demo.querySelectorAll('.die3d');
   const line = demo.querySelector('.roll-line');
-  const TARGET = 4; // Aegis contra el Runner
+  const TARGET = 9; // Oracle (nivel 4) contra el Runner
   const roll = () => {
     const d = () => 1 + Math.floor(Math.random() * 6);
     const a = d(), b = d(), sum = a + b;
@@ -181,7 +186,12 @@ if (demo) {
         : `${a} + ${b} = ${sum} contra ${TARGET}: <span class="lose">derrota</span>`;
     }, reduceMotion() ? 0 : 1250);
   };
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) roll(); }, { threshold: 0.6 }).observe(demo);
+  const btn = demo.querySelector('.roll-btn');
+  btn.addEventListener('click', () => {
+    roll();
+    btn.disabled = true;
+    setTimeout(() => { btn.disabled = false; btn.textContent = 'Tirar otra vez'; }, reduceMotion() ? 0 : 1300);
+  });
 }
 
 // Pulsar una carta le da la vuelta (y otra pulsación la devuelve)
