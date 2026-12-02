@@ -14,7 +14,7 @@ Rediseño de [cyberdungeon-web](https://github.com/sergio15396/cyberdungeon-web)
 
 - **Movimiento:** indicador de progreso tipo ascensor, operativos que cambian con el scroll, titulares que se decodifican, una losa de color que viaja de izquierda a derecha con cada operativo y cartas que se reparten.
 
-- **Música:** tema darksynth original (124 BPM, bajo saturado, batería contundente), generado por síntesis para esta web (sin muestras ni material de terceros, libre de derechos). Suena al 20 % desde la primera pulsación o tecla, en bucle sin corte; en la barra de navegación hay un botón para silenciarla y un control de volumen (en el móvil, el altavoz abre un panel con ambos), y la elección se recuerda.
+- **Música:** tema synthwave oscuro original (112 BPM, a medio camino entre synthwave y darksynth), generado por síntesis para esta web (sin muestras ni material de terceros, libre de derechos). Suena al 20 % desde la primera pulsación o tecla, en bucle sin corte; en la barra de navegación hay un botón para silenciarla y un control de volumen (en el móvil, el altavoz abre un panel con ambos), y la elección se recuerda.
 
 ## Accesibilidad y rendimiento
 

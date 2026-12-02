@@ -1,11 +1,11 @@
-# CyberDungeon · tema darksynth original, generado por síntesis (sin muestras ni material de terceros): libre de derechos.
+# CyberDungeon · tema synthwave oscuro original (punto medio entre synthwave y darksynth), generado por síntesis (sin muestras ni material de terceros): libre de derechos.
 # 124 BPM, la menor con giros frigios (Si bemol) y dominante (Mi): bajo distorsionado en semicorcheas,
 # batería contundente con palmas, acordes cortados, melodía de sierra saturada, puente con subida de ruido.
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 SR = 44100
-BPM = 124
+BPM = 112
 BEAT = 60 / BPM
 STEP = BEAT / 4
 BAR = 4 * BEAT
@@ -67,17 +67,17 @@ def kick_hit(t, amp=1.0):
     n = int(0.38 * SR); tt = np.arange(n) / SR
     f = 48 + 150 * np.exp(-tt * 35)
     k = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 8)
-    k += hp(rng.standard_normal(n), 3000) * np.exp(-tt * 180) * 0.35  # clic de ataque
-    add(kick, t, np.tanh(k * 2.2) * 0.9 * amp)
+    k += hp(rng.standard_normal(n), 3000) * np.exp(-tt * 180) * 0.18  # clic de ataque
+    add(kick, t, np.tanh(k * 1.4) * 0.85 * amp)
     i0 = int(t * SR); dl = min(int(0.28 * SR), L - i0)
-    if dl > 0: duck[i0:i0 + dl] = np.minimum(duck[i0:i0 + dl], 1 - 0.7 * np.exp(-np.arange(dl) / SR * 11))
+    if dl > 0: duck[i0:i0 + dl] = np.minimum(duck[i0:i0 + dl], 1 - 0.5 * np.exp(-np.arange(dl) / SR * 11))
 def clap_hit(t, amp=1.0):
     n = int(0.32 * SR); tt = np.arange(n) / SR
     noise = bp(rng.standard_normal(n), 900, 4500)
     e = np.exp(-tt * 18)
     for d in (0.0, 0.011, 0.022): e += (tt >= d) * np.exp(-np.maximum(tt - d, 0) * 220) * 0.8
     tone = np.sin(2 * np.pi * 200 * tt) * np.exp(-tt * 35) * 0.5
-    add(clap, t, (noise * e * 0.5 + tone) * 0.6 * amp)
+    add(clap, t, (noise * e * 0.4 + tone) * 0.45 * amp)
 def hat(t, amp, open_=False):
     n = int((0.22 if open_ else 0.05) * SR); tt = np.arange(n) / SR
     add(hats, t, hp(rng.standard_normal(n), 7500) * np.exp(-tt * (14 if open_ else 90)) * amp)
@@ -95,8 +95,8 @@ for b, sec in enumerate(SECTIONS):
             m = ROOT[c] + BASSPAT[s]; f = mtof(m)
             n = int(STEP * SR * 0.95); tt = np.arange(n) / SR
             raw = saw(f * 0.996, n, rng.random()) + saw(f * 1.004, n, rng.random())
-            fc = 150 + (2200 * ACC[s] * open_) * np.exp(-tt * 28)
-            sig = np.tanh(svf_lp(raw, fc, 0.25) * 2.6) * adsr(n, 0.002, 0.08, 0.7, 0.01)
+            fc = 140 + (1300 * ACC[s] * open_) * np.exp(-tt * 22)
+            sig = np.tanh(svf_lp(raw, fc, 0.35) * 1.5) * adsr(n, 0.003, 0.1, 0.6, 0.015)
             add(bass, t0 + s * STEP, sig * 0.3)
             if BASSPAT[s] == 0:
                 add(sub, t0 + s * STEP, np.sin(2 * np.pi * f / 2 * tt) * adsr(n, 0.003, 0.05, 0.8, 0.01) * 0.32)
@@ -110,22 +110,22 @@ for b, sec in enumerate(SECTIONS):
         for s in (0, 3, 6, 10, 12):
             n = int(0.18 * SR); tt = np.arange(n) / SR
             sig = sum(saw(mtof(m + 12) * dt, n, rng.random()) for m in CHORD[c] for dt in (0.995, 1.005))
-            add(stabs, t0 + s * STEP, lp(np.tanh(sig * 0.6), 2600) * np.exp(-tt * 16) * 0.09)
+            add(stabs, t0 + s * STEP, lp(np.tanh(sig * 0.4), 1900) * np.exp(-tt * 12) * 0.07)
     # ---- Colchón en puente y B
-    if sec in ('break', 'B'):
+    if sec != 'intro':
         n = int((BAR + 0.5) * SR)
         e = adsr(n, 0.4, 0.5, 0.8, 0.5)
         for m in CHORD[c]:
             for dt in (0.993, 1.007):
-                add(pad, t0, saw(mtof(m) * dt, n, rng.random()) * e * 0.035)
+                add(pad, t0, saw(mtof(m) * dt, n, rng.random()) * e * (0.04 if sec in ('break', 'B') else 0.028))
     # ---- Arpegio rápido en B y A'
-    if sec in ('B', 'A2'):
+    if sec != 'intro' and sec != 'break':
         tones = CHORD[c] + [CHORD[c][0] + 12]
         pat = [0, 1, 2, 3, 2, 1, 2, 3]
         for s in range(16):
             m = tones[pat[s % 8]] + 12; n = int(STEP * SR * 1.3); tt = np.arange(n) / SR
             sq = np.sign(np.sin(2 * np.pi * mtof(m) * tt))
-            add(arp, t0 + s * STEP, sq * np.exp(-tt * 22) * (0.05 if sec == 'B' else 0.06))
+            add(arp, t0 + s * STEP, sq * np.exp(-tt * 18) * (0.04 if sec == 'A' else 0.05))
     # ---- Melodía principal en B: sierra saturada con vibrato
     if sec == 'B':
         for st, du, m in MEL[b % 8]:
@@ -133,7 +133,8 @@ for b, sec in enumerate(SECTIONS):
             vib = 1 + 0.006 * np.sin(2 * np.pi * 6 * tt) * np.clip(tt * 4 - 0.5, 0, 1)
             ph = np.cumsum(mtof(m) * vib) / SR
             raw = (2 * (ph % 1) - 1) + (2 * ((ph * 1.005) % 1) - 1) * 0.7 + (2 * ((ph * 0.5) % 1) - 1) * 0.4
-            add(lead, t0 + st * STEP, np.tanh(raw * 1.6) * adsr(n, 0.01, 0.15, 0.8, 0.1) * 0.085)
+            raw = np.tanh(raw * 0.9) * 0.7 + np.sin(2 * np.pi * ph) * 0.6
+            add(lead, t0 + st * STEP, raw * adsr(n, 0.015, 0.2, 0.8, 0.14) * 0.085)
     # ---- Batería
     for q in range(4):
         tb = t0 + q * BEAT
@@ -147,7 +148,7 @@ for b, sec in enumerate(SECTIONS):
             if q in (1, 3): clap_hit(tb)
         for s in range(4):
             if sec == 'break' and s % 2: continue
-            vel = (0.05, 0.03, 0.08, 0.03)[s]
+            vel = (0.035, 0.02, 0.06, 0.02)[s]
             if sec == 'A2' and s == 2: hat(tb + s * STEP, 0.07, True)
             else: hat(tb + s * STEP, vel * (0.7 if sec == 'intro' else 1))
     # redoble de palmas al final del puente
@@ -162,8 +163,8 @@ for k in range(0, n, CH_N):
     r[k:k + CH_N] = bp(noise[k:k + CH_N], fc * 0.7, min(fc * 1.4, 18000))
 add(riser, bi * BAR, r * (tt / tt[-1]) ** 2 * 0.25)
 
-bass *= 0.5 + 0.5 * duck; sub *= 0.4 + 0.6 * duck; pad *= duck; stabs *= 0.6 + 0.4 * duck
-lead = lp(lead, 5000)
+bass *= 0.5 + 0.5 * duck; sub *= 0.4 + 0.6 * duck; pad *= 0.4 + 0.6 * duck; stabs *= 0.6 + 0.4 * duck
+lead = lp(lead, 3600); arp = lp(arp, 3000)
 
 def delay(x, sec, fb, mix):
     d = int(sec * SR); y = x.copy()
@@ -186,7 +187,7 @@ mix = np.stack([left, right], 1)
 mix[:TAIL] += mix[N:N + TAIL]
 mix = mix[:N]
 mix = hp(mix.T, 28).T
-mix = np.tanh(mix * 1.1)
+mix = np.tanh(mix * 0.9)
 mix /= np.abs(mix).max() / 0.85
 wavfile.write('cd-theme.wav', SR, (mix * 32767).astype(np.int16))
 for i in range(0, BARS, 4):
