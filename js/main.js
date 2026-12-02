@@ -20,7 +20,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { closeMobileMenu(); toggle.focus(); } });
 
 /* ---------- Pestañas genéricas (operativos y reglas) ---------- */
-function tabs(list, onShow) {
+function tabs(list, onShow, onClick) {
   const items = [...list.querySelectorAll('[role="tab"]')];
   const show = (tab) => {
     items.forEach((t) => {
@@ -31,7 +31,7 @@ function tabs(list, onShow) {
     });
     onShow?.(tab);
   };
-  items.forEach((t) => t.addEventListener('click', () => show(t)));
+  items.forEach((t, i) => t.addEventListener('click', () => (onClick ? onClick(i) : show(t))));
   list.addEventListener('keydown', (e) => {
     const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
     if (!(e.key in keys)) return;
@@ -39,11 +39,21 @@ function tabs(list, onShow) {
     const i = items.indexOf(document.activeElement);
     const next = items[(i + keys[e.key] + items.length) % items.length];
     next.focus();
-    show(next);
+    if (onClick) onClick(items.indexOf(next)); else show(next);
   });
+  return { show, items };
 }
 const picker = document.querySelector('.picker');
-if (picker) tabs(picker);
+const opSection = document.getElementById('operativos');
+const pinnable = () => !reduceMotion() && matchMedia('(min-width: 60rem)').matches;
+let opIndex = 0;
+const opTabs = picker && tabs(picker, (tab) => decode(document.getElementById(tab.getAttribute('aria-controls')).querySelector('h3')), (i) => {
+  // Fijado: pulsar un operativo lleva el scroll a su tramo; sin fijar, cambia sin más
+  if (opSection.classList.contains('is-pinned')) {
+    const span = opSection.offsetHeight - innerHeight;
+    scrollTo({ top: opSection.offsetTop + span * ((i + 0.5) / 3), behavior: reduceMotion() ? 'auto' : 'smooth' });
+  } else opTabs.show(opTabs.items[i]);
+});
 const ruleTabs = document.querySelector('.rules__tabs');
 if (ruleTabs) tabs(ruleTabs);
 
@@ -69,8 +79,8 @@ function filterMonstersByLevel(level, animate = true) {
   });
   shown.forEach((card) => { card.classList.remove('is-flipped'); card.querySelector('.monster__card').setAttribute('aria-pressed', 'false'); });
   if (!animate || reduceMotion()) return;
-  shown.forEach((card, i) => { card.classList.add('is-face-down'); card.style.setProperty('--i', i); });
-  requestAnimationFrame(() => requestAnimationFrame(() => shown.forEach((card) => card.classList.remove('is-face-down'))));
+  shown.forEach((card, i) => { card.classList.add('is-dealing'); card.style.setProperty('--i', i); });
+  requestAnimationFrame(() => requestAnimationFrame(() => shown.forEach((card) => card.classList.remove('is-dealing'))));
 }
 document.querySelector('.levels')?.addEventListener('keydown', (e) => {
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -83,7 +93,7 @@ document.querySelector('.levels')?.addEventListener('keydown', (e) => {
 // La primera revelación ocurre cuando la sección de monstruos entra en pantalla
 const bestiary = document.getElementById('monstruos');
 if (bestiary && !reduceMotion()) {
-  document.querySelectorAll('.monster[data-level="1"]').forEach((c) => c.classList.add('is-face-down'));
+  document.querySelectorAll('.monster[data-level="1"]').forEach((c) => c.classList.add('is-dealing'));
   new IntersectionObserver(([e], io) => {
     if (!e.isIntersecting) return;
     io.disconnect();
@@ -92,6 +102,83 @@ if (bestiary && !reduceMotion()) {
 }
 
 filterMonstersByLevel(1, false);
+
+/* ---------- Titulares que se decodifican: caracteres al azar que se asientan en la palabra ---------- */
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>_';
+function decode(el) {
+  if (!el || reduceMotion()) return;
+  const final = el.dataset.text || (el.dataset.text = el.textContent);
+  if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', final);
+  const t0 = performance.now(), dur = 650 + final.length * 18;
+  cancelAnimationFrame(el._raf);
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    const settled = Math.floor(final.length * k);
+    el.textContent = [...final].map((c, i) => (i < settled || c === ' ' ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join('');
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+const decodeIO = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { decode(e.target); decodeIO.unobserve(e.target); } }), { threshold: 0.6 });
+document.querySelectorAll('[data-decode]').forEach((el) => decodeIO.observe(el));
+
+/* ---------- Indicador de progreso: línea que se llena y planta actual ---------- */
+const hud = document.querySelector('.hud');
+const hudLinks = [...document.querySelectorAll('.hud a')];
+const sections = hudLinks.map((a) => document.getElementById(a.dataset.sec));
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  hud?.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+  const mid = scrollY + innerHeight * 0.45;
+  let active = 0;
+  sections.forEach((s, i) => { if (s && s.offsetTop <= mid) active = i; });
+  hudLinks.forEach((a, i) => a.setAttribute('aria-current', String(i === active)));
+  // Operativos fijados: el tramo de scroll elige el operativo
+  if (opSection?.classList.contains('is-pinned')) {
+    const span = opSection.offsetHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, (scrollY - opSection.offsetTop) / span));
+    const i = Math.min(2, Math.floor(p * 3));
+    opTabs.items.forEach((t, k) => t.style.setProperty('--p', Math.min(1, Math.max(0, p * 3 - k)).toFixed(3)));
+    if (i !== opIndex) { opIndex = i; opTabs.show(opTabs.items[i]); }
+  }
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+function setPin() { opSection?.classList.toggle('is-pinned', pinnable()); onScroll(); }
+addEventListener('resize', setPin);
+setPin();
+
+/* ---------- Tirada de ejemplo: los dados ruedan solos cada vez que la sección aparece ---------- */
+const FACE = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+function throwDie(el, v) {
+  const n = (Number(el.dataset.turns) || 0) + 2;
+  el.dataset.turns = n;
+  const [x, y] = FACE[v];
+  const cube = el.querySelector('.cube');
+  cube.style.setProperty('--rx', `${x - 16 + 360 * n}deg`);
+  cube.style.setProperty('--ry', `${y + 22 + 360 * n}deg`);
+}
+const demo = document.querySelector('.roll-demo');
+if (demo) {
+  const [dA, dB, dP] = demo.querySelectorAll('.die3d');
+  const line = demo.querySelector('.roll-line');
+  const TARGET = 4; // Aegis contra el Runner
+  const roll = () => {
+    const d = () => 1 + Math.floor(Math.random() * 6);
+    const a = d(), b = d(), sum = a + b;
+    throwDie(dA, a); throwDie(dB, b);
+    line.innerHTML = '&nbsp;';
+    if (sum >= TARGET) dP.style.opacity = '0.3';
+    else { dP.style.opacity = '1'; throwDie(dP, d()); }
+    setTimeout(() => {
+      line.innerHTML = sum >= TARGET
+        ? `${a} + ${b} = ${sum} contra ${TARGET}: <span class="win">victoria</span>`
+        : `${a} + ${b} = ${sum} contra ${TARGET}: <span class="lose">derrota</span>`;
+    }, reduceMotion() ? 0 : 1250);
+  };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) roll(); }, { threshold: 0.6 }).observe(demo);
+}
 
 // Pulsar una carta le da la vuelta (y otra pulsación la devuelve)
 document.querySelectorAll('.monster__card').forEach((btn) => {
@@ -115,7 +202,7 @@ if (!scrollDriven && !reduceMotion()) {
     e.target.classList.add('is-in');
     revealIO.unobserve(e.target);
   }), { threshold: 0.15 });
-  document.querySelectorAll('[data-wipe], .op__art, .steps li, .monster, .mecanicas__board, .fan, .combate__visual, .penalty-col, .pvp__stakes > div').forEach((el) => { el.classList.add('will-reveal'); revealIO.observe(el); });
+  document.querySelectorAll('.op__art, .steps li, .fan, .combate__visual, .penalty-col, .pvp__stakes > div, .roll-demo').forEach((el) => { el.classList.add('will-reveal'); revealIO.observe(el); });
 }
 
 // Cifras del recorrido que cuentan hasta su valor al aparecer

@@ -40,6 +40,17 @@
     </div>
   </header>
 
+  <nav class="hud" aria-label="Progreso de la página">
+    <span class="hud__track" aria-hidden="true"><span class="hud__fill"></span></span>
+    <ol>
+      <li><a href="#inicio" data-sec="inicio"><span class="hud__n">01</span><span class="hud__l">Inicio</span></a></li>
+      <li><a href="#operativos" data-sec="operativos"><span class="hud__n">02</span><span class="hud__l">Operativos</span></a></li>
+      <li><a href="#combate" data-sec="combate"><span class="hud__n">03</span><span class="hud__l">Combate</span></a></li>
+      <li><a href="#monstruos" data-sec="monstruos"><span class="hud__n">04</span><span class="hud__l">Monstruos</span></a></li>
+      <li><a href="#mecanicas" data-sec="mecanicas"><span class="hud__n">05</span><span class="hud__l">Reglas</span></a></li>
+    </ol>
+  </nav>
+
   <main>
     <!-- El recorrido: la cámara vuela sobre el tablero real mientras se hace scroll -->
     <section class="world" id="inicio" data-world data-card-back="img/cartas/n1-back.webp" data-card-front="img/cartas/n1-aegis.webp" aria-label="Recorrido por el complejo">
@@ -76,11 +87,14 @@
       </div>
     </section>
 
+
+    <div class="ticker ticker--a" aria-hidden="true"><div class="ticker__row"><span>Explora</span> <span>Combate</span> <span>Saquea</span> <span>Escapa</span> <span>Explora</span> <span>Combate</span> <span>Saquea</span> <span>Escapa</span> <span>Explora</span> <span>Combate</span> <span>Saquea</span> <span>Escapa</span></div></div>
+
     <!-- Operativos: selector -->
     <section class="operativos" id="operativos">
-      <div class="container">
+      <div class="operativos__pin"><div class="container">
         <header class="section-head">
-          <h2 data-wipe>Elige tu operativo</h2>
+          <h2 data-decode>Elige tu operativo</h2>
           <p>Tres formas de vaciar el complejo. Cada jugador lleva uno distinto.</p>
         </header>
         <div class="picker" role="tablist" aria-label="Operativos">
@@ -133,7 +147,7 @@
             <p class="op__ability"><strong>Habilidad.</strong> Sus enemigos son bastante más duros, a cambio del objetivo más bajo.</p>
           </div>
         </article>
-      </div>
+      </div></div>
     </section>
 
     <!-- Combate -->
@@ -144,7 +158,7 @@
           <figcaption>Aegis, nivel 1: azul Runner, verde Hacker, morado Ex-Op.</figcaption>
         </figure>
         <div class="combate__text">
-          <h2 data-wipe>Dos dados contra la carta</h2>
+          <h2 data-decode>Dos dados contra la carta</h2>
           <p class="combate__lead">Cada monstruo trae en su carta la tirada que debe alcanzar cada operativo.</p>
           <ol class="steps">
             <li><h3>Busca tu cifra</h3><p>En la carta, la de tu color.</p></li>
@@ -156,10 +170,13 @@
       </div>
 
       <div class="container penalty-row">
+        <div class="roll-demo">
         <div class="dice dice--deco" aria-hidden="true">
           <div class="die3d die--a" data-v="3"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
           <div class="die3d die--b" data-v="4"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
           <div class="die3d die--pen" data-v="5"><div class="cube"><span class="face f1"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></span><span class="face f2"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="face f3"><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="face f4"><b></b><i></i><b></b><i></i><i></i><i></i><b></b><i></i><b></b></span><span class="face f5"><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b></span><span class="face f6"><b></b><i></i><b></b><b></b><i></i><b></b><b></b><i></i><b></b></span></div></div>
+        </div>
+        <p class="roll-line" aria-hidden="true">&nbsp;</p>
         </div>
         <div class="penalty-col">
           <h3 class="penalty__title" id="penalty-title">Penalización por derrota</h3>
@@ -177,7 +194,7 @@
 
       <div class="container pvp">
         <div class="pvp__text">
-          <h2 data-wipe>En los pasillos, jugador contra jugador</h2>
+          <h2 data-decode>En los pasillos, jugador contra jugador</h2>
           <p>Si dos jugadores coinciden en un pasillo, ambos lanzan 2d6. Gana el mayor; un empate se relanza una vez.</p>
         </div>
         <dl class="pvp__stakes">
@@ -187,11 +204,14 @@
       </div>
     </section>
 
+
+    <div class="ticker ticker--b" aria-hidden="true"><div class="ticker__row"><span>Nivel 1</span> <span>Nivel 2</span> <span>Nivel 3</span> <span>Nivel 4</span> <span>Nivel 5</span> <span>Nivel 6</span> <span>Nivel 1</span> <span>Nivel 2</span> <span>Nivel 3</span> <span>Nivel 4</span> <span>Nivel 5</span> <span>Nivel 6</span> <span>Nivel 1</span> <span>Nivel 2</span> <span>Nivel 3</span> <span>Nivel 4</span> <span>Nivel 5</span> <span>Nivel 6</span></div></div>
+
     <!-- Monstruos -->
     <section class="monstruos" id="monstruos" data-level="1">
       <div class="container monstruos__grid">
         <div class="monstruos__side">
-          <h2 data-wipe>24 monstruos, 6 niveles</h2>
+          <h2 data-decode>24 monstruos, 6 niveles</h2>
           <p>Elige un nivel. Pulsa una carta para darle la vuelta.</p>
           <div class="levels" role="tablist" aria-label="Nivel de dificultad">
             <button type="button" role="tab" class="level" data-level="1" aria-selected="true" onclick="filterMonstersByLevel(1)"><img src="img/cartas/n1-back.webp" alt="" width="560" height="840"><span>Nivel 1</span><small>Baja</small></button>
@@ -408,7 +428,7 @@
     <section class="mecanicas" id="mecanicas">
       <div class="container">
         <header class="mecanicas__head">
-          <h2 data-wipe>Las reglas del complejo</h2>
+          <h2 data-decode>Las reglas del complejo</h2>
         </header>
         <div class="rules">
           <div class="rules__tabs" role="tablist" aria-label="Apartados de las reglas">
@@ -511,7 +531,7 @@
     <section class="final">
       <div class="container final__grid">
         <div class="final__text">
-          <h2 data-wipe>La partida empieza en el Main Hall</h2>
+          <h2 data-decode>La partida empieza en el Main Hall</h2>
           <p>Crea una sala, comparte el código y que cada uno elija operativo.</p>
           <a class="btn btn--big" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Jugar ahora</a>
         </div>

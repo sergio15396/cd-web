@@ -172,7 +172,7 @@ html:not(.js) .picker { display: none; }
 .dice { display: flex; gap: var(--space-lg); align-items: center; justify-content: center; perspective: 700px; }
 .die3d { --s: 84px; width: var(--s); height: var(--s); }
 .die3d.die--pen { --s: 64px; margin-left: var(--space-md); }
-.cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, -22deg)) rotateY(var(--ry, 28deg)); }
+.cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, -22deg)) rotateY(var(--ry, 28deg)); transition: transform 1300ms cubic-bezier(0.2, 0.9, 0.25, 1); }
 .die--a .cube { --rx: -22deg; --ry: 28deg; }
 .die--b .cube { --rx: 64deg; --ry: -24deg; }
 .die--pen .cube { --rx: -30deg; --ry: -120deg; }
@@ -250,7 +250,6 @@ html:not(.js) .picker { display: none; }
 .flip img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--radius-card); backface-visibility: hidden; }
 .flip__back { transform: rotateY(180deg); }
 .monster.is-flipped .flip { transform: rotateY(180deg); transition-delay: 0ms; }
-.js .monster.is-face-down .flip { transform: rotateY(180deg); transition: none; }
 html:not(.js) .monster[hidden] { display: grid; }
 
 @media (max-width: 60rem) {
@@ -318,37 +317,85 @@ html:not(.js) .rules__tabs { display: none; }
    con movimiento reducido o sin JavaScript se ven quietas y completas. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    [data-wipe] { animation: wipe linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
     .op__stage::before { animation: slab linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
     .steps li { animation: rise linear both; animation-timeline: view(); animation-range: entry 5% cover 30%; }
     .combate__visual { animation: card-in linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
-    .die--a .cube { animation: roll-a linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-    .die--b .cube { animation: roll-b linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-    .die--pen .cube { animation: roll-p linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
     .penalty tbody tr { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
     .pvp__stakes > div { animation: rise linear both; animation-timeline: view(); animation-range: entry 5% cover 30%; }
     .stake__fig { animation: zoom linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
-    .monster { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
-    .monster:nth-child(4n + 2) { animation-range: entry 6% cover 34%; }
-    .monster:nth-child(4n + 3) { animation-range: entry 12% cover 38%; }
-    .monster:nth-child(4n + 4) { animation-range: entry 18% cover 42%; }
     .fan img { animation: fan-open linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
+    .stop > * { animation: stop-in linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .ticker--a .ticker__row { animation: tick-left linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .ticker--b .ticker__row { animation: tick-right linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .roll-demo { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
   }
 }
-@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes stop-in { 0% { opacity: 0; transform: translateY(60px); } 22%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-60px); } }
+@keyframes tick-left { from { transform: translateX(0); } to { transform: translateX(-35%); } }
+@keyframes tick-right { from { transform: translateX(-35%); } to { transform: translateX(0); } }
 @keyframes slab { from { transform: translateX(-12%) skewX(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes rise { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
 @keyframes zoom { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes card-in { from { opacity: 0; transform: perspective(900px) rotateY(-35deg) translateX(-40px); } to { opacity: 1; transform: none; } }
 @keyframes board-in { from { opacity: 0; transform: perspective(1200px) rotateX(38deg) scale(0.9); } to { opacity: 1; transform: none; } }
 @keyframes fan-open { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(calc((var(--i) - 2.5) * 11deg)); } }
-@keyframes roll-a { from { transform: rotateX(-380deg) rotateY(300deg); } to { transform: rotateX(-22deg) rotateY(28deg); } }
-@keyframes roll-b { from { transform: rotateX(420deg) rotateY(-330deg); } to { transform: rotateX(64deg) rotateY(-24deg); } }
-@keyframes roll-p { from { transform: rotateX(-300deg) rotateY(-480deg); } to { transform: rotateX(-30deg) rotateY(-120deg); } }
 
 /* Respaldo sin animation-timeline: revelado único al entrar en pantalla */
 .js .will-reveal { opacity: 0; transform: translateY(32px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
 .js .will-reveal.is-in { opacity: 1; transform: none; }
+
+/* ---------- Indicador de progreso ----------
+   Un ascensor a la derecha: la línea se llena con el scroll y marca la planta (sección) en la que estás. */
+.hud { position: fixed; right: var(--space-sm); top: 50%; translate: 0 -50%; z-index: var(--z-sticky); display: grid; }
+.hud ol { list-style: none; margin: 0; padding: 0 var(--space-md) 0 0; display: grid; gap: var(--space-md); }
+.hud a { display: flex; flex-direction: row-reverse; align-items: center; gap: var(--space-sm); min-height: 28px; color: var(--color-muted); text-decoration: none; font-size: var(--text-xs); transition: color var(--dur-short) var(--ease-out); }
+.hud__n { font-weight: 800; font-stretch: 125%; font-variant-numeric: tabular-nums; }
+.hud__l { opacity: 0; translate: 8px 0; transition: opacity var(--dur-short) var(--ease-out), translate var(--dur-short) var(--ease-out); white-space: nowrap; }
+.hud a:hover, .hud a[aria-current="true"] { color: var(--color-ink); }
+.hud a:hover .hud__l, .hud a:focus-visible .hud__l { opacity: 1; translate: 0 0; }
+.hud__l { position: absolute; right: calc(100% + var(--space-xs)); padding: var(--space-2xs) var(--space-xs); background: var(--color-paper-3); border-radius: var(--radius-control); color: var(--color-ink); }
+.hud a { position: relative; }
+.hud a[aria-current="true"] .hud__n { color: var(--color-accent); }
+.hud a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.hud__track { position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: var(--color-rule); border-radius: 1px; overflow: hidden; }
+.hud__fill { display: block; width: 100%; height: 100%; background: var(--color-accent); transform-origin: top; transform: scaleY(var(--p, 0)); }
+@media (max-width: 60rem) {
+  .hud { inset: var(--nav-h) 0 auto 0; translate: none; height: 2px; }
+  .hud ol { display: none; }
+  .hud__track { inset: 0; width: auto; height: 2px; }
+  .hud__fill { transform-origin: left; transform: scaleX(var(--p, 0)); }
+}
+
+/* ---------- Cintas cinéticas: palabras enormes que se deslizan al hacer scroll ---------- */
+.ticker { overflow: hidden; background: var(--color-paper); border-block: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-xl); }
+.ticker__row { display: flex; gap: var(--space-2xl); white-space: nowrap; width: max-content; font-family: var(--font-display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: clamp(3rem, 8vw, 7.5rem); line-height: 1; color: color-mix(in oklab, var(--color-ink) 46%, var(--color-paper)); }
+.ticker__row span:nth-child(4n + 2) { color: color-mix(in oklab, var(--color-accent) 75%, var(--color-paper)); }
+
+/* ---------- Operativos fijados: el scroll pasa de un operativo al siguiente ---------- */
+.operativos.is-pinned { height: 320vh; padding-block: 0; }
+.operativos.is-pinned .operativos__pin { position: sticky; top: var(--nav-h); min-height: calc(100svh - var(--nav-h)); display: grid; align-content: center; padding-block: var(--space-lg); }
+.operativos.is-pinned .section-head { margin-bottom: var(--space-lg); }
+.pick::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--op); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.operativos:not(.is-pinned) .pick::after { display: none; }
+
+/* ---------- Tirada de ejemplo ---------- */
+.roll-demo { display: grid; gap: var(--space-lg); justify-items: center; }
+.roll-line { min-height: 1.4em; font-weight: 800; font-stretch: 125%; font-size: var(--text-xl); text-transform: uppercase; color: var(--color-ink); text-align: center; }
+.roll-line .win { color: var(--color-hacker); }
+.roll-line .lose { color: var(--color-l1); }
+
+/* ---------- Reparto de cartas: salen del mazo, vuelan a su sitio y se dan la vuelta ---------- */
+.flip { transition: transform 700ms var(--ease-out), translate var(--dur-short) var(--ease-out), opacity 500ms var(--ease-out); }
+.js .monster.is-dealing .flip { transform: translate(-60vw, 40px) rotate(-18deg) rotateY(180deg); opacity: 0; transition: none; }
+
+/* ---------- Reglas: cada apartado entra en cascada ---------- */
+.js .rules__panel:not([hidden]) > * { animation: rule-in 520ms var(--ease-out) both; }
+.js .rules__panel:not([hidden]) > :nth-child(2) { animation-delay: 60ms; }
+.js .rules__panel:not([hidden]) > :nth-child(3) { animation-delay: 120ms; }
+.js .rules__panel:not([hidden]) > :nth-child(4) { animation-delay: 180ms; }
+.js .rules__panel:not([hidden]) > :nth-child(5) { animation-delay: 240ms; }
+.js .rules__panel:not([hidden]) > :nth-child(6) { animation-delay: 300ms; }
+@keyframes rule-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Pie ---------- */
 .footer { background: var(--color-paper); color: var(--color-ink); border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-2xl); }
@@ -367,6 +414,9 @@ html:not(.js) .rules__tabs { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   [data-tilt] { transform: none; }
+  .cube { transition: none; }
+  .js .rules__panel:not([hidden]) > * { animation: none; }
+  .js .monster.is-dealing .flip { transform: none; opacity: 1; }
   .will-reveal { opacity: 1; transform: none; }
   .js .op:not([hidden]) .meter::after { animation: none; }
   .flip { transition: none; }

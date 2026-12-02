@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MAP, ROOMS, DOORS, WALL_RES, WALL_RECTS } from './map.js';
-import { wallSide, wallGlow, wallTop, floorTile, groundGrid, skyTexture } from './textures.js';
+import { wallSide, wallGlow, wallTop, floorTile, skyTexture } from './textures.js';
 import { buildOperative } from './operatives3d.js';
 import { buildCity } from './city.js';
 
@@ -44,6 +44,9 @@ function init() {
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = !small.matches;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // La luz no se mueve: el mapa de sombras se calcula una vez y solo se rehace cuando se mueve la carta
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
 
   const C = {
     paper: token('--color-paper'),
@@ -55,13 +58,13 @@ function init() {
     r: token('--color-l1'), m: token('--color-l2'), y: token('--color-l3'),
     t: token('--color-l4'), p: token('--color-l5'), b: token('--color-l6'),
     l5: token('--color-l5'), runner: token('--color-runner'), hacker: token('--color-hacker'), exop: token('--color-exop'),
-    accent: token('--color-accent'), cyan: token('--color-cyan'), horizon: token('--color-horizon'), metal: token('--color-metal'), glasses: token('--color-l5'),
+    road: token('--color-road'), muted: token('--color-muted'), accent: token('--color-accent'), cyan: token('--color-cyan'), horizon: token('--color-horizon'), metal: token('--color-metal'), glasses: token('--color-l5'),
   };
 
   const scene = new THREE.Scene();
   // Cielo en degradado y niebla del color del horizonte: el fondo deja de ser un negro plano
   scene.background = skyTexture(C.paper, C.horizon);
-  scene.fog = new THREE.FogExp2(C.horizon.getHex(), 0.02);
+  scene.fog = new THREE.FogExp2(C.horizon.getHex(), 0.011);
   // Reflejos suaves para el metal de las fichas
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
@@ -151,17 +154,10 @@ function init() {
   floors.receiveShadow = shadows;
   scene.add(floors);
 
-  // Suelo exterior con rejilla, para que el tablero no flote en el vacío
-  const groundTex = groundGrid();
-  groundTex.repeat.set(120, 120);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: C.wall, map: groundTex, roughness: 0.9, metalness: 0.1 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.005;
-  ground.receiveShadow = shadows;
-  scene.add(ground);
-
-  // La ciudad: distritos alrededor del complejo, con una avenida de 5 unidades
-  scene.add(buildCity({ C, board: [W / 2 + 5, H / 2 + 5], shadows }));
+  // La ciudad a la misma escala: el complejo es un edificio más, con su acera y avenidas alrededor
+  const sideTiles = floorTile();
+  const city = buildCity({ C, board: [W / 2 + 0.5 + 2.5, H / 2 + 0.5 + 2.5], tiles: sideTiles, small: small.matches });
+  scene.add(city.group);
 
 
   // Accesos: el hueco de la puerta lleva un umbral luminoso del color del nivel, sobre el borde de la sala
@@ -263,7 +259,7 @@ function init() {
   // Un punto de control por parada (0, 2, 3 y 5); el scroll se reparte para que cada texto caiga en su punto.
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
   const camPath = new THREE.CatmullRomCurve3([
-    v(-5, 31, 29), v(-3, 19, 18), v(-2.2, 9.6, 10.4), v(6.5, 10.5, 10), v(cx - 2.6, 4.4, cz + 7.4), v(cx - 1.2, 3.1, cz + 8.6),
+    v(-14, 50, 54), v(-5, 24, 24), v(-2.2, 9.6, 10.4), v(6.5, 10.5, 10), v(cx - 2.6, 4.4, cz + 7.4), v(cx - 1.2, 3.1, cz + 8.6),
   ], false, 'centripetal');
   const lookPath = new THREE.CatmullRomCurve3([
     v(0, 0, 0), v(1.5, 0.2, 0), v(2.6, 0.6, -0.2), v(5.5, 0, -1.5), v(cx - 0.4, 1.0, cz), v(cx - 0.5, 1.95, cz),
@@ -293,6 +289,8 @@ function init() {
     const look = lookPath.getPoint(u);
     camera.position.copy(camPath.getPoint(u));
     if (tall) { look.x += 0.4 * u; camera.position.sub(look).multiplyScalar(1.3).add(look); }
+    // En reposo arriba del todo, la cámara orbita muy despacio sobre la ciudad
+    if (!reduce.matches && u < 0.25) { const k = (1 - u / 0.25) * 2.2, tt = clock.elapsedTime * 0.12; camera.position.x += Math.sin(tt) * k; camera.position.z += Math.cos(tt) * k * 0.6; }
     camera.lookAt(look);
 
     // Primero se eleva en plano por encima de los muros y solo entonces gira: nunca atraviesa el tablero
@@ -325,15 +323,24 @@ function init() {
     requestRender();
   }
 
+  // Con movimiento permitido la ciudad está viva (el tráfico circula) mientras el recorrido está en pantalla;
+  // con movimiento reducido solo se dibuja cuando cambia el scroll.
+  const clock = new THREE.Clock();
+  let lastCard = -1;
   function frame() {
     raf = 0;
     if (!visible) return;
+    const dt = Math.min(clock.getDelta(), 0.05);
     const d = target - current;
     current = reduce.matches ? target : current + d * 0.12;
     if (Math.abs(target - current) < 0.0004) current = target;
     place(current);
+    const cardT = Math.round(current * 400);
+    if (cardT !== lastCard && current > 0.7) { renderer.shadowMap.needsUpdate = true; lastCard = cardT; }
+    const alive = !reduce.matches && !small.matches; // en móvil, sin bucle continuo para ahorrar batería
+    if (alive) city.update(dt);
     composer.render();
-    if (current !== target) raf = requestAnimationFrame(frame);
+    if (current !== target || alive) raf = requestAnimationFrame(frame);
   }
   function requestRender() { if (!raf) raf = requestAnimationFrame(frame); }
 
