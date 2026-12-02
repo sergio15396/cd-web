@@ -188,213 +188,217 @@
     </section>
 
     <!-- Monstruos -->
-    <section class="monstruos" id="monstruos">
-      <div class="container">
-        <header class="section-head">
-          <h2 data-wipe>Veinticuatro monstruos en seis niveles</h2>
-          <p>Elige un nivel y se revelan sus cartas.</p>
-        </header>
-        <div class="levels" role="tablist" aria-label="Nivel de dificultad">
-          <button type="button" role="tab" class="level" data-level="1" aria-selected="true" onclick="filterMonstersByLevel(1)"><img src="img/cartas/n1-back.webp" alt="" width="560" height="840"><span>Nivel 1</span><small>Baja</small></button>
-          <button type="button" role="tab" class="level" data-level="2" aria-selected="false" onclick="filterMonstersByLevel(2)"><img src="img/cartas/n2-back.webp" alt="" width="560" height="840"><span>Nivel 2</span><small>Baja-media</small></button>
-          <button type="button" role="tab" class="level" data-level="3" aria-selected="false" onclick="filterMonstersByLevel(3)"><img src="img/cartas/n3-back.webp" alt="" width="560" height="840"><span>Nivel 3</span><small>Media</small></button>
-          <button type="button" role="tab" class="level" data-level="4" aria-selected="false" onclick="filterMonstersByLevel(4)"><img src="img/cartas/n4-back.webp" alt="" width="560" height="840"><span>Nivel 4</span><small>Media-alta</small></button>
-          <button type="button" role="tab" class="level" data-level="5" aria-selected="false" onclick="filterMonstersByLevel(5)"><img src="img/cartas/n5-back.webp" alt="" width="560" height="840"><span>Nivel 5</span><small>Alta</small></button>
-          <button type="button" role="tab" class="level" data-level="6" aria-selected="false" onclick="filterMonstersByLevel(6)"><img src="img/cartas/n6-back.webp" alt="" width="560" height="840"><span>Nivel 6</span><small>Muy alta</small></button>
+    <section class="monstruos" id="monstruos" data-level="1">
+      <div class="container monstruos__grid">
+        <div class="monstruos__side">
+          <h2 data-wipe>24 monstruos, 6 niveles</h2>
+          <p>Elige un nivel. Pulsa una carta para darle la vuelta.</p>
+          <div class="levels" role="tablist" aria-label="Nivel de dificultad">
+            <button type="button" role="tab" class="level" data-level="1" aria-selected="true" onclick="filterMonstersByLevel(1)"><img src="img/cartas/n1-back.webp" alt="" width="560" height="840"><span>Nivel 1</span><small>Baja</small></button>
+            <button type="button" role="tab" class="level" data-level="2" aria-selected="false" onclick="filterMonstersByLevel(2)"><img src="img/cartas/n2-back.webp" alt="" width="560" height="840"><span>Nivel 2</span><small>Baja-media</small></button>
+            <button type="button" role="tab" class="level" data-level="3" aria-selected="false" onclick="filterMonstersByLevel(3)"><img src="img/cartas/n3-back.webp" alt="" width="560" height="840"><span>Nivel 3</span><small>Media</small></button>
+            <button type="button" role="tab" class="level" data-level="4" aria-selected="false" onclick="filterMonstersByLevel(4)"><img src="img/cartas/n4-back.webp" alt="" width="560" height="840"><span>Nivel 4</span><small>Media-alta</small></button>
+            <button type="button" role="tab" class="level" data-level="5" aria-selected="false" onclick="filterMonstersByLevel(5)"><img src="img/cartas/n5-back.webp" alt="" width="560" height="840"><span>Nivel 5</span><small>Alta</small></button>
+            <button type="button" role="tab" class="level" data-level="6" aria-selected="false" onclick="filterMonstersByLevel(6)"><img src="img/cartas/n6-back.webp" alt="" width="560" height="840"><span>Nivel 6</span><small>Muy alta</small></button>
+        </div>
+          <div class="deck" aria-hidden="true">
+            <span class="deck__code">M-01</span>
+            <span class="deck__label">Dificultad baja</span>
+          </div>
         </div>
         <ul class="monsters" id="monsterCarousel">
 
           <li class="monster" data-level="1">
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n1-aegis.webp" alt="Carta de Aegis" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="1">
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n1-protocol.webp" alt="Carta de Protocol" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="1">
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n1-scrappy.webp" alt="Carta de Scrappy" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="1">
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n1-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n1-thrynn.webp" alt="Carta de Thrynn" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="2" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n2-kharlo.webp" alt="Carta de Kharlo" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="2" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n2-krysal.webp" alt="Carta de Krysal" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="2" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n2-stalker.webp" alt="Carta de Stalker" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="2" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n2-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n2-zyphor.webp" alt="Carta de Zyphor" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="3" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n3-quorin.webp" alt="Carta de Quorin" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="3" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n3-raxors.webp" alt="Carta de Raxors" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="3" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n3-trevon.webp" alt="Carta de Trevon" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="3" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n3-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n3-vortex.webp" alt="Carta de Vortex" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="4" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n4-bastion.webp" alt="Carta de Bastion" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="4" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n4-century.webp" alt="Carta de Century" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="4" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n4-oracle.webp" alt="Carta de Oracle" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="4" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n4-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n4-reaver.webp" alt="Carta de Reaver" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="5" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n5-prophet.webp" alt="Carta de Prophet" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="5" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n5-scourge.webp" alt="Carta de Scourge" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="5" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n5-velarius.webp" alt="Carta de Velarius" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="5" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n5-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n5-zarvok.webp" alt="Carta de Zarvok" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="6" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n6-azazel.webp" alt="Carta de Azazel" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="6" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n6-dravok.webp" alt="Carta de Dravok" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="6" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n6-evil-hacker.webp" alt="Carta de Evil Hacker" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
           <li class="monster" data-level="6" hidden>
-            <figure class="monster__card" data-tilt>
+            <button class="monster__card" type="button" data-tilt aria-pressed="false">
               <span class="flip">
                 <img class="flip__back" src="img/cartas/n6-back.webp" alt="" width="560" height="840" loading="lazy" decoding="async">
                 <img class="flip__face" src="img/cartas/n6-marauder.webp" alt="Carta de Marauder" width="560" height="840" loading="lazy" decoding="async">
               </span>
-            </figure>
+            </button>
           </li>
         </ul>
       </div>
@@ -403,13 +407,9 @@
     <!-- Reglas -->
     <section class="mecanicas" id="mecanicas">
       <div class="container">
-        <div class="mecanicas__head">
-          <div class="mecanicas__intro">
-            <h2 data-wipe>Las reglas del complejo</h2>
-            <p>Un tablero de 50 × 30 casillas, seis apartados de reglas y ninguna trampa.</p>
-          </div>
-          <img class="mecanicas__board" src="img/tablero.webp" alt="El tablero completo: muros negros, pasillos grises, el Main Hall blanco en el centro y salas de seis colores" width="2000" height="1200" loading="lazy" decoding="async">
-        </div>
+        <header class="mecanicas__head">
+          <h2 data-wipe>Las reglas del complejo</h2>
+        </header>
         <div class="rules">
           <div class="rules__tabs" role="tablist" aria-label="Apartados de las reglas">
             <button type="button" role="tab" id="tab-movimiento" aria-controls="regla-movimiento" aria-selected="true">Movimiento</button>

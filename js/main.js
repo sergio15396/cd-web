@@ -59,7 +59,15 @@ function filterMonstersByLevel(level, animate = true) {
     const on = Number(tab.dataset.level) === level;
     tab.setAttribute('aria-selected', String(on));
     tab.tabIndex = on ? 0 : -1;
+    if (on) {
+      // Código del mazo y dificultad del nivel elegido; la sección toma su color
+      const sec = document.getElementById('monstruos');
+      sec.dataset.level = level;
+      sec.querySelector('.deck__code').textContent = `M-0${level}`;
+      sec.querySelector('.deck__label').textContent = `Dificultad ${tab.querySelector('small').textContent.toLowerCase()}`;
+    }
   });
+  shown.forEach((card) => { card.classList.remove('is-flipped'); card.querySelector('.monster__card').setAttribute('aria-pressed', 'false'); });
   if (!animate || reduceMotion()) return;
   shown.forEach((card, i) => { card.classList.add('is-face-down'); card.style.setProperty('--i', i); });
   requestAnimationFrame(() => requestAnimationFrame(() => shown.forEach((card) => card.classList.remove('is-face-down'))));
@@ -84,6 +92,18 @@ if (bestiary && !reduceMotion()) {
 }
 
 filterMonstersByLevel(1, false);
+
+// Pulsar una carta le da la vuelta (y otra pulsación la devuelve)
+document.querySelectorAll('.monster__card').forEach((btn) => {
+  const name = btn.querySelector('.flip__face').alt.replace('Carta de ', '');
+  btn.setAttribute('aria-label', `Dar la vuelta a la carta de ${name}`);
+  btn.addEventListener('click', () => {
+    const li = btn.closest('.monster');
+    const on = !li.classList.contains('is-flipped');
+    li.classList.toggle('is-flipped', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+});
 
 /* ---------- Movimiento de la página ---------- */
 // Las animaciones ligadas al scroll van en CSS (animation-timeline). Donde el navegador no las soporta,

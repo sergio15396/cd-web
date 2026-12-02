@@ -10,6 +10,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MAP, ROOMS, DOORS, WALL_RES, WALL_RECTS } from './map.js';
 import { wallSide, wallGlow, wallTop, floorTile, groundGrid, skyTexture } from './textures.js';
 import { buildOperative } from './operatives3d.js';
+import { buildCity } from './city.js';
 
 const section = document.querySelector('[data-world]');
 const stage = section?.querySelector('.world__stage');
@@ -53,7 +54,7 @@ function init() {
     grey: token('--color-room-grey'),
     r: token('--color-l1'), m: token('--color-l2'), y: token('--color-l3'),
     t: token('--color-l4'), p: token('--color-l5'), b: token('--color-l6'),
-    runner: token('--color-runner'), hacker: token('--color-hacker'), exop: token('--color-exop'),
+    l5: token('--color-l5'), runner: token('--color-runner'), hacker: token('--color-hacker'), exop: token('--color-exop'),
     accent: token('--color-accent'), cyan: token('--color-cyan'), horizon: token('--color-horizon'), metal: token('--color-metal'), glasses: token('--color-l5'),
   };
 
@@ -158,6 +159,9 @@ function init() {
   ground.position.y = -0.005;
   ground.receiveShadow = shadows;
   scene.add(ground);
+
+  // La ciudad: distritos alrededor del complejo, con una avenida de 5 unidades
+  scene.add(buildCity({ C, board: [W / 2 + 5, H / 2 + 5], shadows }));
 
 
   // Accesos: el hueco de la puerta lleva un umbral luminoso del color del nivel, sobre el borde de la sala

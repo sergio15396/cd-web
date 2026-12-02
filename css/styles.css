@@ -1,5 +1,5 @@
 /* Hallmark · shape: a flight over the real board, then the game's own objects · genre: atmospheric · theme: custom · job: try · idea: "La web es el propio complejo: entras por el Main Hall del tablero real y cada sección es una sala que despejas" · vibe: "cartas rojas, muros negros, fichas que brillan"
- * paper: oklch(14% 0.03 278) · accent: oklch(85% 0.14 200) · display: Archivo (expanded 125, 800) · body: Archivo · hero: el tablero 50×30 extruido en 3D con sus 80 salas, cartas boca abajo y las fichas de los operativos; la cámara baja al Main Hall y la carta de Aegis se levanta en su sala · nav: wordmark a la izquierda, cuatro anclas y Jugar ahora · footer: wordmark, equipo y dos enlaces · imagery: el tablero y las cartas del juego, el arte de los operativos · signature: el vuelo sobre el tablero real hasta la carta que se levanta; la tirada de prueba con dados 3D y las cifras de cada carta
+ * paper: oklch(14% 0.03 278) · accent: oklch(80% 0.075 212) · display: Archivo (expanded 125, 800) · body: Archivo · hero: el tablero 50×30 extruido en 3D con sus 80 salas, cartas boca abajo y las fichas de los operativos; la cámara baja al Main Hall y la carta de Aegis se levanta en su sala · nav: wordmark a la izquierda, cuatro anclas y Jugar ahora · footer: wordmark, equipo y dos enlaces · imagery: el tablero y las cartas del juego, el arte de los operativos · signature: el vuelo sobre el tablero real hasta la carta que se levanta; la tirada de prueba con dados 3D y las cifras de cada carta
  * axes: dark/grotesk-heavy/chromatic-cyan · posture: full palette (cian para la acción y la luz del tablero, magenta para el foco, rojo solo para monstruo y derrota, tres colores de operativo, seis de nivel) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, el reglamento sigue siendo texto; va en pestañas junto al tablero */
 /* Hallmark · answered F8 · el cliente pidió expresamente más animaciones ligadas al scroll; cada una es una entrada corta y la página queda quieta y completa con movimiento reducido */
@@ -50,7 +50,7 @@ ul { margin: 0; padding: 0; }
 .btn--quiet { min-height: 40px; padding: 0 var(--space-md); background: transparent; color: var(--color-ink); border-color: var(--color-rule); }
 .btn--quiet:hover { background: var(--color-paper-3); border-color: var(--color-muted); }
 .btn--block { width: 100%; }
-.textlink { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-cyan); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
+.textlink { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .textlink:hover { text-decoration-color: var(--color-ink); }
 
 /* ---------- Navegación ---------- */
@@ -158,7 +158,7 @@ html:not(.js) .picker { display: none; }
 .combate__lead { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 46ch; }
 .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); margin-top: var(--space-md); }
 .steps li { counter-increment: step; display: grid; gap: var(--space-xs); padding-top: var(--space-md); border-top: 2px solid var(--color-rule); }
-.steps li::before { content: counter(step, decimal-leading-zero); font-weight: 800; font-stretch: 125%; font-size: var(--text-2xl); line-height: 1; color: var(--color-cyan); }
+.steps li::before { content: counter(step, decimal-leading-zero); font-weight: 800; font-stretch: 125%; font-size: var(--text-2xl); line-height: 1; color: var(--color-accent); }
 .steps li:nth-child(3) { border-top-color: var(--color-hacker); }
 .steps li:nth-child(4) { border-top-color: var(--color-l1); }
 .steps h3 { font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: var(--text-lg); }
@@ -215,43 +215,60 @@ html:not(.js) .picker { display: none; }
   .die3d.die--pen { --s: 50px; }
 }
 
-/* ---------- Monstruos ---------- */
-.levels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-xs); margin-bottom: var(--space-2xl); }
-.level { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-sm); align-items: center; text-align: left; padding: var(--space-sm); min-height: 72px; background: transparent; color: var(--color-ink-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+/* ---------- Monstruos ----------
+   Panel del nivel a la izquierda (selector y código del mazo en su color) y las cuatro cartas juntas a la derecha.
+   El fondo toma un tinte muy leve del color del nivel elegido. */
+.monstruos { --lv: var(--color-l1); background: linear-gradient(180deg, color-mix(in oklab, var(--lv) 9%, var(--color-paper)), var(--color-paper) 70%); transition: background-color var(--dur-long) var(--ease-out); }
+.monstruos[data-level="2"] { --lv: var(--color-l2); }
+.monstruos[data-level="3"] { --lv: var(--color-l3); }
+.monstruos[data-level="4"] { --lv: var(--color-l4); }
+.monstruos[data-level="5"] { --lv: var(--color-l5); }
+.monstruos[data-level="6"] { --lv: var(--color-l6); }
+.monstruos__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-3xl); align-items: center; }
+.monstruos__side { display: grid; gap: var(--space-lg); align-content: center; }
+.monstruos__side h2 { font-size: var(--text-3xl); overflow-wrap: normal; }
+.monstruos__side > p { color: var(--color-ink-2); font-size: var(--text-lead); }
+.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
+.level { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--space-sm); align-items: center; text-align: left; padding: var(--space-xs) var(--space-sm); min-height: 60px; background: transparent; color: var(--color-ink-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .level img { grid-row: 1 / span 2; width: 100%; height: auto; border-radius: 2px; }
 .level span { font-weight: 600; font-size: var(--text-sm); color: var(--color-ink); }
 .level small { font-size: var(--text-xs); color: var(--color-muted); }
 .level:hover { border-color: var(--color-muted); }
-.level[aria-selected="true"] { background: var(--color-paper-2); border-color: var(--color-ink-2); }
+.level[aria-selected="true"] { background: var(--color-paper-2); border-color: var(--lv); box-shadow: inset 0 -3px 0 var(--lv); }
 .level:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
-.monsters { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 15rem)); justify-content: space-between; gap: var(--gap-columns); }
+.deck { display: grid; gap: var(--space-2xs); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.deck__code { font-weight: 800; font-stretch: 125%; font-size: var(--text-display); line-height: 1; color: var(--lv); transition: color var(--dur-long) var(--ease-out); }
+.deck__label { color: var(--color-muted); }
+
+.monsters { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
 .monster { display: grid; }
-.monster__card { display: block; width: 100%; margin: 0; perspective: 1200px; }
-/* La carta se revela: reverso arriba, gira y aparece el monstruo */
-.flip { position: relative; display: block; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform 620ms var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
+.monster__card { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; perspective: 1200px; border-radius: var(--radius-card); }
+.monster__card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.monster__card:hover .flip { translate: 0 -8px; }
+/* La carta gira: al revelar el nivel y al pulsarla (muestra el reverso de su nivel, y vuelta) */
+.flip { position: relative; display: block; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform 620ms var(--ease-out), translate var(--dur-short) var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms), 0ms; }
 .flip img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--radius-card); backface-visibility: hidden; }
 .flip__back { transform: rotateY(180deg); }
+.monster.is-flipped .flip { transform: rotateY(180deg); transition-delay: 0ms; }
 .js .monster.is-face-down .flip { transform: rotateY(180deg); transition: none; }
 html:not(.js) .monster[hidden] { display: grid; }
 
 @media (max-width: 60rem) {
-  .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .monsters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); }
+  .monstruos__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); }
+  .levels { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .level { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; row-gap: var(--space-2xs); }
+  .level img { grid-row: auto; width: 1.75rem; }
+  .level small { display: none; }
+  .deck { display: none; }
 }
 @media (max-width: 40rem) {
   .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .level { grid-template-columns: 1.6rem minmax(0, 1fr); column-gap: var(--space-xs); padding: var(--space-xs); min-height: 56px; }
-  .level small { display: none; }
-  .monsters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .monsters { gap: var(--space-lg) var(--space-md); }
+  .monsters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 }
 
 /* ---------- Reglas ---------- */
 .mecanicas { border-top: var(--rule-hair) solid var(--color-rule); }
-.mecanicas__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: end; margin-bottom: var(--space-3xl); }
-.mecanicas__intro { display: grid; gap: var(--space-lg); }
-.mecanicas__intro p { color: var(--color-ink-2); font-size: var(--text-lead); max-width: 45ch; }
-.mecanicas__board { width: min(100%, 36rem); height: auto; justify-self: end; }
+.mecanicas__head { margin-bottom: var(--space-2xl); }
 .rules { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: start; border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-xl); }
 .rules__tabs { display: grid; }
 .rules__tabs [role="tab"] { display: flex; align-items: center; min-height: 56px; padding: 0 var(--space-md); text-align: left; background: transparent; border: 0; border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-family: var(--font-body); font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: var(--text-lg); cursor: pointer; transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
@@ -261,7 +278,7 @@ html:not(.js) .monster[hidden] { display: grid; }
 .rules__panel { max-width: 60ch; }
 .rules__panel ul { list-style: none; display: grid; gap: var(--space-xs); }
 .rules__panel li { padding-left: var(--space-lg); position: relative; color: var(--color-ink-2); }
-.rules__panel li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: var(--space-sm); height: 2px; background: var(--color-cyan); }
+.rules__panel li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: var(--space-sm); height: 2px; background: var(--color-accent); }
 .rules__panel:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 8px; }
 .rules__panel h3 { font-size: var(--text-lg); margin: var(--space-xl) 0 var(--space-sm); color: var(--color-ink); }
 .rules__panel h3:first-child { margin-top: 0; }
@@ -270,7 +287,7 @@ html:not(.js) .rules__panel[hidden] { display: block; }
 html:not(.js) .rules__tabs { display: none; }
 
 @media (max-width: 60rem) {
-  .mecanicas__head, .rules { grid-template-columns: minmax(0, 1fr); }
+  .rules { grid-template-columns: minmax(0, 1fr); }
   .rules__tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
   .rules__tabs [role="tab"] { min-height: 52px; justify-content: center; text-align: center; padding: var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); font-size: var(--text-sm); line-height: 1.15; }
 }
@@ -315,7 +332,6 @@ html:not(.js) .rules__tabs { display: none; }
     .monster:nth-child(4n + 2) { animation-range: entry 6% cover 34%; }
     .monster:nth-child(4n + 3) { animation-range: entry 12% cover 38%; }
     .monster:nth-child(4n + 4) { animation-range: entry 18% cover 42%; }
-    .mecanicas__board { animation: board-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
     .fan img { animation: fan-open linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
   }
 }

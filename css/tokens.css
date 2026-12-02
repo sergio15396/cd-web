@@ -12,7 +12,7 @@
   --color-ink: oklch(96% 0.01 270); --color-ink-2: oklch(86% 0.02 270); --color-muted: oklch(73% 0.03 270);
   --color-rule: oklch(33% 0.045 278);
   /* Paleta cyberpunk: el cian de las líneas del tablero es también el de la acción; magenta solo como foco */
-  --color-accent: oklch(85% 0.14 200); --color-accent-ink: oklch(14% 0.03 278); --color-focus: oklch(72% 0.22 345);
+  --color-accent: oklch(80% 0.075 212); --color-accent-ink: oklch(14% 0.03 278); --color-focus: oklch(72% 0.22 345);
   --color-cyan: oklch(85% 0.14 200);
   /* Operativos: el color de su cifra en las cartas (azul Runner, verde Hacker, morado Ex-Op) */
   --color-runner: oklch(70% 0.14 240); --color-hacker: oklch(76% 0.2 138); --color-exop: oklch(62% 0.17 330);

@@ -6,10 +6,10 @@ Rediseño de [cyberdungeon-web](https://github.com/sergio15396/cyberdungeon-web)
 
 ## Qué hay
 
-- **Recorrido 3D:** el tablero real del juego (50 × 30 casillas) extruido con Three.js: muros a una sola altura, las 80 salas con sus puertas y su carta boca abajo, y las fichas de Runner, Hacker y Ex-Op en el Main Hall. Al hacer scroll, la cámara baja al hall y la carta de Aegis se levanta en su sala. El scroll es nativo y la escena solo se dibuja cuando cambia.
+- **Recorrido 3D:** el tablero real del juego (50 × 30 casillas) extruido con Three.js: muros a una sola altura, las 80 salas con sus puertas y su carta boca abajo, y las fichas de Runner, Hacker y Ex-Op en el Main Hall, rodeado por los distritos de la ciudad. Al hacer scroll, la cámara baja al hall y la carta de Aegis se levanta en su sala. El scroll es nativo y la escena solo se dibuja cuando cambia.
 - **Operativos:** selector con el arte de cada personaje, sus medidores de movimiento y objetivo, y su habilidad.
 - **Combate:** cómo se resuelve una tirada en cuatro pasos, con la carta de Aegis, dados 3D que giran con el scroll y la tabla de penalización.
-- **Monstruos:** los 24 monstruos por nivel; las cartas se dan la vuelta al elegir nivel.
+- **Monstruos:** los 24 monstruos por nivel, con el código del mazo (M-01…M-06) en su color; las cartas se dan la vuelta al elegir nivel y al pulsarlas.
 - **Reglas:** movimiento, tesoros, salas, tablero, interfaz y multijugador.
 
 ## Accesibilidad y rendimiento
@@ -23,7 +23,7 @@ Rediseño de [cyberdungeon-web](https://github.com/sergio15396/cyberdungeon-web)
 ```
 index.html
 css/   tokens.css (colores y tipografía), base.css, styles.css
-js/    world.js (escena 3D), operatives3d.js (las fichas), textures.js (texturas procedurales), map.js (tablero, salas, puertas y muros), main.js (menú, bestiario, tirada, reglas)
+js/    world.js (escena 3D), operatives3d.js (las fichas), textures.js (texturas procedurales), city.js (la ciudad), map.js (tablero, salas, puertas y muros), main.js (menú, bestiario, tirada, reglas)
 img/   cartas/, operativos/, tablero.webp
 vendor/three.module.min.js y vendor/addons/ (Three.js r170: postprocesado y entorno)
 fonts/ Archivo (variable, ancho y peso; OFL)
