@@ -1,0 +1,31 @@
+// El tablero real del juego (50×30, recortado al interior jugable), leído de img/tablero.png.
+// # muro · . pasillo · H Main Hall · g sala gris · r m y t p b salas de nivel 1 a 6 (color del reverso de su carta)
+export const MAP = [
+  "#ppp#..........................................#",
+  "#ppp#.##ppp#####.#tttttt#######tt####ggg#yyyyy.#",
+  "#.....##ppp#gggttttttttt.......ttyyy.ggg.yyyyy.#",
+  "#.###pp.....gggttt####.##ggg###ttyyy#ggg....yy.#",
+  "#.###ppppp.#ggg..........ggg....#.###.#.yyy.yy.#",
+  "#.pp#ppppp.##############gggttt.#yyyy.#.yyy.yy.#",
+  "#.pp###.##.ggg.....##ttttt.#ttt.#yyyy.#.##..yy.#",
+  "#.pp###..##ggg#ppptttttttt.rr##.#yyyy.#mmm.#...#",
+  "#..##ppp...ggg.pppttttt....rr##.......#mmm.#.mm#",
+  "##.##ppp.########tt.######.rrrrr.mmm.mmm...#.mm#",
+  "#............bbb#tt.###rrr.##rrr#mmm.mmm.mm#.mm#",
+  "#.bb###.##gggbbb#tt.###rrr.#.........ggg.mmggg##",
+  "#.bb#bb.##gggbbb###.....HHHHHrrr#####ggg#mmggg##",
+  "#.bb#bb.##gggbbb##rrr.rrHHHHHrrr#rr..gggmmmggg##",
+  "#.###bbbb#........rrr.rrHHHHH....rr####.mmm#.mm#",
+  "#bb#bb#bb#.######...#.rr#####.tt#rr..........mm#",
+  "#bb#bb#bb#.bbbbbb##......##tt.tt##..###.mmm.#mm#",
+  "#bb#bbggg..bbbbbb.##.rrrrrrtt.tt#..##mm.mmm..###",
+  "######gggbbbbbbbbb##.rrrrrrtt.#.#.yy#mm.#yy#.yy#",
+  "#ppp.#gggbbbbbbbbb##....ttttt.#.#.yy#mm.#yy#.yy#",
+  "#ppp.##.........#pppttt.ttttt.ggg.yy.....yy..yy#",
+  "#ppp....########.pppttt.##.tt.gggyyyyyy#ggg.####",
+  "#ppp###..........ggg........#.gggyyyyyy#ggg#yyy#",
+  "#ppp..ppp.##.####ggg#.##ttt....#........ggg.yyy#",
+  "#ppp##ppp..#.ppp#gggttt#tttttt.#####yyy.yyy.yyy#",
+  "##ppp##ppp.##pppppp#ttt...#ttt...tttyyy.yyy.yyy#",
+  "##ppp..ppp......ppp##############ttt############"
+];
