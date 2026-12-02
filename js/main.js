@@ -110,16 +110,33 @@ const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>_';
 function decode(el) {
   if (!el || reduceMotion()) return;
   // Titulares con líneas fijas: se decodifica cada línea por separado para no perder los cortes
-  if (el.children.length) { if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.textContent); [...el.children].forEach((c) => { c.setAttribute('aria-hidden', 'true'); decode(c); }); return; }
+  if (el.children.length && !el.dataset.text) { if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.textContent); [...el.children].forEach((c) => { c.setAttribute('aria-hidden', 'true'); decode(c); }); return; }
   const final = el.dataset.text || (el.dataset.text = el.textContent);
   if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', final);
-  const t0 = performance.now(), dur = 650 + final.length * 18;
   cancelAnimationFrame(el._raf);
+  // Cada palabra queda en una caja con el ancho de la palabra final: los glifos al azar
+  // no cambian el ancho de las líneas y el texto nunca salta de renglón mientras se descifra.
+  el.textContent = '';
+  const words = final.split(' ').map((w, i) => {
+    if (i) el.append(' ');
+    const sp = document.createElement('span');
+    sp.textContent = w;
+    el.append(sp);
+    return sp;
+  });
+  words.forEach((sp) => { sp.style.width = `${sp.getBoundingClientRect().width}px`; });
+  words.forEach((sp) => { sp.style.display = 'inline-block'; sp.style.whiteSpace = 'nowrap'; });
+  const t0 = performance.now(), dur = 650 + final.length * 18;
   const step = (now) => {
     const k = Math.min(1, (now - t0) / dur);
-    const settled = Math.floor(final.length * k);
-    el.textContent = [...final].map((c, i) => (i < settled || c === ' ' ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join('');
-    if (k < 1) el._raf = requestAnimationFrame(step);
+    let settled = Math.floor(final.length * k);
+    if (k >= 1) { el.textContent = final; return; }
+    words.forEach((sp, wi) => {
+      const w = final.split(' ')[wi];
+      sp.textContent = [...w].map((c, i) => (i < settled ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join('');
+      settled -= w.length + 1;
+    });
+    el._raf = requestAnimationFrame(step);
   };
   el._raf = requestAnimationFrame(step);
 }
@@ -248,3 +265,50 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion())
 
 // Los manejadores inline del HTML necesitan estas funciones en window
 Object.assign(window, { toggleMobileMenu, closeMobileMenu, filterMonstersByLevel });
+
+/* ---------- Música ---------- */
+// Tema synthwave original (generado por síntesis para esta web, sin derechos de terceros).
+// Los navegadores no dejan sonar audio sin un gesto: arranca al 20 % con la primera pulsación o tecla,
+// salvo que el visitante la haya silenciado antes. Web Audio para que el bucle no tenga corte.
+const sound = document.querySelector('.sound');
+if (sound) {
+  const btn = sound.querySelector('.sound__toggle'), vol = sound.querySelector('.sound__vol');
+  let ctx, gain, playing = false, loading;
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
+  const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const saved = Number(read('cd-vol'));
+  if (read('cd-vol') !== null && saved >= 0 && saved <= 100) vol.value = saved;
+  const level = () => Number(vol.value) / 100;
+  const show = () => { btn.setAttribute('aria-pressed', String(playing)); btn.setAttribute('aria-label', playing ? 'Silenciar música' : 'Activar música'); };
+  async function start() {
+    if (playing) return;
+    playing = true; show();
+    if (!ctx) {
+      ctx = new AudioContext();
+      gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination);
+      loading = fetch(sound.dataset.src).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((buf) => {
+        const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(gain); src.start();
+      });
+    }
+    await ctx.resume();
+    await loading;
+    if (playing) gain.gain.setTargetAtTime(level(), ctx.currentTime, 0.4);
+  }
+  function stop() {
+    playing = false; show();
+    if (ctx) { gain.gain.setTargetAtTime(0, ctx.currentTime, 0.15); setTimeout(() => { if (!playing) ctx.suspend(); }, 700); }
+  }
+  btn.addEventListener('click', () => { if (playing) { stop(); store('cd-music', 'off'); } else { store('cd-music', 'on'); start(); } });
+  vol.addEventListener('input', () => {
+    store('cd-vol', vol.value);
+    if (Number(vol.value) === 0) { if (playing) stop(); return; }
+    if (!playing) { store('cd-music', 'on'); start(); } else gain?.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
+  });
+  const first = (e) => {
+    removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
+    if (sound.contains(e.target) || read('cd-music') === 'off' || Number(vol.value) === 0) return;
+    start();
+  };
+  addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+  show();
+}

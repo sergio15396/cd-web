@@ -12,10 +12,10 @@
   <meta name="theme-color" content="#140d0d">
   <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96">
-  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
-  <link rel="shortcut icon" href="favicon/favicon.ico">
-  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon/favicon-96x96.png?v=2" sizes="96x96">
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg?v=2">
+  <link rel="shortcut icon" href="favicon/favicon.ico?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png?v=2">
   <link rel="manifest" href="favicon/site.webmanifest">
   <script>document.documentElement.classList.add('js');</script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
@@ -33,6 +33,14 @@
         <a href="#mecanicas">Reglas</a>
         <a class="btn btn--quiet" href="https://cyberdungeon.joanysergio.xyz/" target="_blank" rel="noopener noreferrer">Jugar ahora</a>
       </nav>
+      <!-- Música: tema synthwave original generado para la web; arranca al 20 % con la primera interacción -->
+      <div class="sound" data-src="audio/cyberdungeon-theme.mp3">
+        <button type="button" class="sound__toggle" aria-pressed="false" aria-label="Activar música">
+          <svg class="sound__on" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="sound__off" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m16.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <input class="sound__vol" type="range" min="0" max="100" value="20" aria-label="Volumen de la música">
+      </div>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMobileMenu()">
         <span class="visually-hidden">Abrir el menú</span>
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2" fill="none"/></svg>

@@ -14,6 +14,8 @@ Rediseño de [cyberdungeon-web](https://github.com/sergio15396/cyberdungeon-web)
 
 - **Movimiento:** indicador de progreso tipo ascensor, operativos que cambian con el scroll, titulares que se decodifican, una losa de color que viaja de izquierda a derecha con cada operativo y cartas que se reparten.
 
+- **Música:** tema synthwave original, generado por síntesis para esta web (sin muestras ni material de terceros, libre de derechos). Suena al 20 % desde la primera pulsación o tecla, en bucle sin corte; en la barra de navegación hay un botón para silenciarla y un control de volumen, y la elección se recuerda.
+
 ## Accesibilidad y rendimiento
 
 - Sin WebGL o sin JavaScript se ve el tablero como imagen y todo el contenido.

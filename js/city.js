@@ -102,12 +102,13 @@ class Merge {
     if (top) this.quad([[x, y1, z1], [x1, y1, z1], [x1, y1, z], [x, y1, z]], [0, 1, 0], [[x * s, -z1 * s], [x1 * s, -z1 * s], [x1 * s, -z * s], [x * s, -z * s]]);
   }
   // Prisma de planta poligonal (lados rectos u oblicuos): la fachada corre por el perímetro sin costuras
-  prism(poly, y0, y1, s = 0.5) {
+  prism(poly, y0, y1, s = 0.5, keep = () => true) {
     let u = 0;
     poly.forEach(([ax, az], k) => {
       const [bx, bz] = poly[(k + 1) % poly.length];
       const len = Math.hypot(bx - ax, bz - az);
       if (len < 1e-4) return;
+      if (!keep([ax, az], [bx, bz])) { u += len; return; }
       const n = [-(bz - az) / len, 0, (bx - ax) / len];
       this.quad([[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az]], n, [[u * s, y0 * s], [(u + len) * s, y0 * s], [(u + len) * s, y1 * s], [u * s, y1 * s]]);
       u += len;
@@ -241,7 +242,7 @@ export function buildCity({ C, board, podium, tiles, small }) {
   xs.forEach(([x0, x1]) => zs.forEach(([z0, z1]) => {
     walk.box(x0, z0, x1 - x0, z1 - z0, -0.02, 0.1, 1);
     blocks.push([x0, z0, x1, z1]);
-    for (let x = x0 + 2; x < x1 - 1; x += 9) { lamps.push([x, z0 + 0.6, Math.PI]); lamps.push([x, z1 - 0.6, 0]); }
+    for (let x = x0 + 2; x < x1 - 1; x += 9) { lamps.push([x, z0 + 0.6, Math.PI]); if (!(x0 === -hx && z0 === -hz && Math.abs(x) < 5)) lamps.push([x, z1 - 0.6, 0]); } // sin farola delante del rótulo del complejo
     for (let z = z0 + 2; z < z1 - 1; z += 9) { lamps.push([x0 + 0.6, z, -Math.PI / 2]); lamps.push([x1 - 0.6, z, Math.PI / 2]); }
     if (x0 === -hx && z0 === -hz) return; // la manzana del complejo
 
@@ -305,11 +306,16 @@ export function buildCity({ C, board, podium, tiles, small }) {
 
   // ---------- Vestíbulo del complejo: plantas bajas con el acceso al sur ----------
   const entrance = [];
+  const darkFront = new Merge();
   if (podium) {
     // Las plantas bajas siguen el contorno del tablero, con sus escalones y su muesca
     const { outline, height: ph, front: pz } = podium;
     const poly = orient(outline);
-    facades[1].prism(poly, 0, ph, FACADE_UV);
+    // El tramo de fachada de la entrada, entre los dos salientes, va con las luces apagadas:
+    // el rótulo y la marquesina se leen limpios
+    const atDoor = ([ax, az], [bx, bz]) => Math.abs(az - pz) < 0.01 && Math.abs(bz - pz) < 0.01 && Math.max(Math.abs(ax), Math.abs(bx)) < 10;
+    facades[1].prism(poly, 0, ph, FACADE_UV, (a, b) => !atDoor(a, b));
+    darkFront.prism(poly, 0, ph, FACADE_UV, atDoor);
     roofs.cap(poly, ph - 0.005);
     // Puerta de cristal más estrecha que la marquesina que la cubre
     entrance.push(['glass', 0, 0.62, pz + 0.01, 2.4, 1.24]);
@@ -318,6 +324,7 @@ export function buildCity({ C, board, podium, tiles, small }) {
   }
 
   const buildingMats = VARIANTS.map((vr) => new THREE.MeshStandardMaterial({ color: vr.color, map: vr.tex.map, emissive: 0xffffff, emissiveMap: vr.tex.emissiveMap, emissiveIntensity: 0.75, roughness: 0.65, metalness: 0.35 }));
+  group.add(new THREE.Mesh(darkFront.geometry(), new THREE.MeshStandardMaterial({ color: VARIANTS[1].color, map: VARIANTS[1].tex.map, roughness: 0.65, metalness: 0.35 })));
   facades.forEach((m, k) => { const mesh = new THREE.Mesh(m.geometry(), buildingMats[k]); mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); });
   const roofMat = new THREE.MeshStandardMaterial({ color: C.road.clone().lerp(C.wall, 0.5), map: tiles, roughness: 0.9, metalness: 0.15 });
   const roofMesh = new THREE.Mesh(roofs.geometry(), roofMat);

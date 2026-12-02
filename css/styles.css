@@ -97,7 +97,6 @@ ul { margin: 0; padding: 0; }
 @media (max-width: 40rem) {
   .world__stage::after { background: linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 20%, transparent) 0%, color-mix(in oklab, var(--color-paper) 30%, transparent) 34%, color-mix(in oklab, var(--color-paper) 90%, transparent) 60%, var(--color-paper) 100%); }
   .stop { justify-content: flex-end; padding-bottom: var(--space-2xl); }
-  .stop--hero .actions { align-self: stretch; justify-content: center; }
   .facts { gap: var(--space-lg); }
 }
 
@@ -156,7 +155,7 @@ html:not(.js) .picker { display: none; }
    con las mismas filas de filo fino que las reglas. */
 .combate { background: var(--color-paper-2); }
 .combate__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-3xl); align-items: start; }
-.combate__visual { display: grid; gap: var(--space-lg); justify-items: center; position: sticky; top: calc(var(--nav-h) + var(--space-xl)); }
+.combate__visual { display: grid; gap: var(--space-xl); justify-items: center; position: sticky; top: calc(var(--nav-h) + var(--space-xl)); }
 .combate__card { width: min(100%, 15rem); height: auto; border-radius: var(--radius-card); }
 .combate__text { display: grid; gap: var(--space-lg); }
 .combate__lead { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 52ch; }
@@ -171,10 +170,9 @@ html:not(.js) .picker { display: none; }
 .note { color: var(--color-ink-2); max-width: 52ch; font-size: var(--text-sm); }
 
 /* Dados de ejemplo: ruedan solos al llegar a la sección */
-.roll-demo { display: grid; gap: var(--space-sm); justify-items: center; }
-.dice { display: flex; gap: var(--space-xl); align-items: center; justify-content: center; perspective: 900px; padding-block: var(--space-sm); }
+.roll-demo { display: grid; gap: var(--space-lg); justify-items: center; }
+.dice { display: flex; gap: var(--space-xl); align-items: center; justify-content: center; perspective: 900px; padding-block: var(--space-md); }
 .die3d { --s: 52px; width: var(--s); height: var(--s); }
-.die3d.die--pen { --s: 42px; margin-left: var(--space-xs); }
 .cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, -22deg)) rotateY(var(--ry, 28deg)); transition: transform 1300ms cubic-bezier(0.2, 0.9, 0.25, 1); }
 .die--a .cube { --rx: -22deg; --ry: 28deg; }
 .die--b .cube { --rx: 64deg; --ry: -24deg; }
@@ -190,7 +188,6 @@ html:not(.js) .picker { display: none; }
 .f5 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
 .f3 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
 .f4 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
-.roll-btn { margin-top: var(--space-2xs); }
 .roll-line { min-height: 1.4em; font-weight: 600; font-size: var(--text-md); color: var(--color-ink); text-align: center; }
 .roll-line .win { color: var(--color-hacker); }
 .roll-line .lose { color: var(--color-l1); }
@@ -223,7 +220,6 @@ html:not(.js) .picker { display: none; }
   .steps li p { grid-column: 2; }
   .combate__visual { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .die3d { --s: 64px; }
-  .die3d.die--pen { --s: 50px; }
 }
 
 /* ---------- Monstruos ----------
@@ -310,19 +306,17 @@ html:not(.js) .rules__tabs { display: none; }
 
 /* ---------- Cierre ---------- */
 .final { background: var(--color-paper-3); padding-block: var(--section-gap); overflow: hidden; }
-.final__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: center; }
+.final__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: start; }
 .final__text { display: grid; gap: var(--space-lg); justify-items: start; }
 .final h2 { font-size: clamp(2rem, 2.4vw + 1rem, 3.5rem); max-width: 16ch; }
 .final p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 46ch; }
 /* Abanico con los seis reversos, M-01 a M-06 */
-.fan { position: relative; height: clamp(19rem, 32vw, 29rem); }
-.fan img { position: absolute; left: 50%; bottom: 0; width: clamp(9.5rem, 15vw, 14rem); height: auto; border-radius: var(--radius-card); transform-origin: 50% 110%; transform: translateX(-50%) rotate(calc((var(--i) - 2.5) * 11deg)); }
+/* La caja mide lo que una carta: la carta central arranca a la altura del titular */
+.fan { --cw: clamp(9.5rem, 15vw, 14rem); position: relative; height: calc(var(--cw) * 1.5); }
+.fan img { position: absolute; left: 50%; bottom: 0; width: var(--cw); height: auto; border-radius: var(--radius-card); transform-origin: 50% 110%; transform: translateX(-50%) rotate(calc((var(--i) - 2.5) * 11deg)); }
 
 @media (max-width: 60rem) {
   .final__grid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 40rem) {
-  .final__text .btn { justify-self: center; }
 }
 
 /* Inclinación 3D al pasar el puntero (solo ratón) */
@@ -397,6 +391,17 @@ html:not(.js) .rules__tabs { display: none; }
 .js .rules__panel:not([hidden]) > :nth-child(5) { animation-delay: 240ms; }
 .js .rules__panel:not([hidden]) > :nth-child(6) { animation-delay: 300ms; }
 @keyframes rule-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Música: silencio y volumen en la barra de navegación ---------- */
+.wordmark { margin-right: auto; }
+.sound { display: flex; align-items: center; gap: var(--space-2xs); }
+.sound__toggle { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-ink-2); cursor: pointer; transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.sound__toggle:hover { color: var(--color-ink); background: var(--color-paper-3); }
+.sound__toggle:focus-visible, .sound__vol:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.sound__toggle[aria-pressed="true"] { color: var(--color-accent); }
+.sound__toggle[aria-pressed="true"] .sound__off, .sound__toggle[aria-pressed="false"] .sound__on { display: none; }
+.sound__vol { width: 80px; accent-color: var(--color-accent); cursor: pointer; }
+@media (max-width: 40rem) { .sound__vol { display: none; } .nav__bar { gap: var(--space-xs); } }
 
 /* ---------- Pie ---------- */
 .footer { background: var(--color-paper); color: var(--color-ink); border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-2xl); }
