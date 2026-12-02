@@ -2,7 +2,7 @@
 // El scroll es nativo: la cámara solo lee el progreso de la sección #inicio.
 // Se renderiza bajo demanda (sin bucle continuo) y nunca si la sección no está en pantalla.
 import * as THREE from '../vendor/three.module.min.js';
-import { MAP, ROOMS } from './map.js';
+import { MAP, ROOMS, ROOM_WALLS, DOORS } from './map.js';
 
 const section = document.querySelector('[data-world]');
 const stage = section?.querySelector('.world__stage');
@@ -112,6 +112,30 @@ function init() {
     scene.add(t);
   });
 
+  // Muros de las salas: cada borde sin puerta se cierra con un muro bajo; en cada acceso, un umbral del color del nivel
+  const edge = (i, j, side) => {
+    const [x, z] = at(i, j);
+    return [x + [-0.5, 0.5, 0, 0][side], z + [0, 0, -0.5, 0.5][side], side < 2];
+  };
+  const ROOM_WALL_H = 0.62;
+  const roomWalls = new THREE.InstancedMesh(box, wallMat, ROOM_WALLS.length);
+  ROOM_WALLS.forEach(([i, j, side], k) => {
+    const [x, z, vertical] = edge(i, j, side);
+    roomWalls.setMatrixAt(k, m4.compose(p.set(x, ROOM_WALL_H / 2, z), q, vertical ? s.set(0.14, ROOM_WALL_H, 1.1) : s.set(1.1, ROOM_WALL_H, 0.14)));
+    roomWalls.setColorAt(k, C.wallTop);
+  });
+  roomWalls.castShadow = roomWalls.receiveShadow = renderer.shadowMap.enabled;
+  scene.add(roomWalls);
+
+  const doorMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+  const doors = new THREE.InstancedMesh(box, doorMat, DOORS.length);
+  DOORS.forEach(([i, j, side, level], k) => {
+    const [x, z, vertical] = edge(i, j, side);
+    doors.setMatrixAt(k, m4.compose(p.set(x, 0.33, z), q, vertical ? s.set(0.22, 0.05, 0.86) : s.set(0.86, 0.05, 0.22)));
+    doors.setColorAt(k, C['rmytpb'[level - 1]]);
+  });
+  scene.add(doors);
+
   // Cartas boca abajo: una por sala de nivel, tumbada sobre sus 2×3 o 3×2 casillas, con el reverso de su nivel
   const loader = new THREE.TextureLoader();
   const tex = (src) => {
@@ -122,7 +146,7 @@ function init() {
   };
   const ROOM_TOP = height.r ?? 0.3;
   const cardGeo = new THREE.PlaneGeometry(1.86, 2.82); // proporción de carta 2:3, casi toda la sala
-  const yaw = (r) => (r[3] > r[4] ? Math.PI / 2 : 0); // salas 3×2: la carta se gira 90°
+  const yaw = (r) => (r[3] > r[4] ? -Math.PI / 2 : 0); // salas 3×2: la carta se gira 90° para que se lea M-0x de izquierda a derecha
   const qFlat = (r) => new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, yaw(r), 0, 'YXZ'));
   const centre = (r) => at(r[1] + (r[3] - 1) / 2, r[2] + (r[4] - 1) / 2);
 
