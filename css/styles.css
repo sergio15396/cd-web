@@ -316,7 +316,7 @@ html:not(.js) .rules__tabs { display: none; }
 .fan img { position: absolute; left: 50%; bottom: 0; width: var(--cw); height: auto; border-radius: var(--radius-card); transform-origin: 50% 110%; transform: translateX(-50%) rotate(calc((var(--i) - 2.5) * 11deg)); }
 
 @media (max-width: 60rem) {
-  .final__grid { grid-template-columns: minmax(0, 1fr); }
+  .final__grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-3xl); }
 }
 
 /* Inclinación 3D al pasar el puntero (solo ratón) */
@@ -401,7 +401,16 @@ html:not(.js) .rules__tabs { display: none; }
 .sound__toggle[aria-pressed="true"] { color: var(--color-accent); }
 .sound__toggle[aria-pressed="true"] .sound__off, .sound__toggle[aria-pressed="false"] .sound__on { display: none; }
 .sound__vol { width: 80px; accent-color: var(--color-accent); cursor: pointer; }
-@media (max-width: 40rem) { .sound__vol { display: none; } .nav__bar { gap: var(--space-xs); } }
+.sound__panel { display: flex; align-items: center; gap: var(--space-sm); }
+.sound__mute { display: none; }
+/* Móvil: el altavoz abre un panel bajo la barra con silencio y volumen */
+@media (max-width: 40rem) {
+  .nav__bar { gap: var(--space-xs); }
+  .sound__panel { position: absolute; top: var(--nav-h); left: 0; right: 0; padding: var(--space-md) var(--gutter); background: var(--color-paper-2); color: var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .sound:not(.is-open) .sound__panel { display: none; }
+  .sound__vol { flex: 1; width: auto; height: 44px; }
+  .sound__mute { display: inline-flex; min-height: 44px; }
+}
 
 /* ---------- Pie ---------- */
 .footer { background: var(--color-paper); color: var(--color-ink); border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-2xl); }

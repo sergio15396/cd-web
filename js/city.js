@@ -93,13 +93,13 @@ class Merge {
     this.idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
   // Caja con UV en unidades de mundo (escala s), de y0 a y1; caras opcionales
-  box(x, z, w, d, y0, y1, s = 0.5, top = true) {
+  box(x, z, w, d, y0, y1, s = 0.5, top = true, ox = 0, oz = 0) {
     const x1 = x + w, z1 = z + d;
     this.quad([[x, y0, z1], [x1, y0, z1], [x1, y1, z1], [x, y1, z1]], [0, 0, 1], [[x * s, y0 * s], [x1 * s, y0 * s], [x1 * s, y1 * s], [x * s, y1 * s]]);
     this.quad([[x1, y0, z], [x, y0, z], [x, y1, z], [x1, y1, z]], [0, 0, -1], [[-x1 * s, y0 * s], [-x * s, y0 * s], [-x * s, y1 * s], [-x1 * s, y1 * s]]);
     this.quad([[x1, y0, z1], [x1, y0, z], [x1, y1, z], [x1, y1, z1]], [1, 0, 0], [[-z1 * s, y0 * s], [-z * s, y0 * s], [-z * s, y1 * s], [-z1 * s, y1 * s]]);
     this.quad([[x, y0, z], [x, y0, z1], [x, y1, z1], [x, y1, z]], [-1, 0, 0], [[z * s, y0 * s], [z1 * s, y0 * s], [z1 * s, y1 * s], [z * s, y1 * s]]);
-    if (top) this.quad([[x, y1, z1], [x1, y1, z1], [x1, y1, z], [x, y1, z]], [0, 1, 0], [[x * s, -z1 * s], [x1 * s, -z1 * s], [x1 * s, -z * s], [x * s, -z * s]]);
+    if (top) this.quad([[x, y1, z1], [x1, y1, z1], [x1, y1, z], [x, y1, z]], [0, 1, 0], [[(x - ox) * s, -(z1 - oz) * s], [(x1 - ox) * s, -(z1 - oz) * s], [(x1 - ox) * s, -(z - oz) * s], [(x - ox) * s, -(z - oz) * s]]);
   }
   // Prisma de planta poligonal (lados rectos u oblicuos): la fachada corre por el perímetro sin costuras
   prism(poly, y0, y1, s = 0.5, keep = () => true) {
@@ -240,7 +240,7 @@ export function buildCity({ C, board, podium, tiles, small }) {
   };
 
   xs.forEach(([x0, x1]) => zs.forEach(([z0, z1]) => {
-    walk.box(x0, z0, x1 - x0, z1 - z0, -0.02, 0.1, 1);
+    walk.box(x0, z0, x1 - x0, z1 - z0, -0.02, 0.1, 1, true, x0, z0); // baldosas enteras desde la esquina de la manzana
     blocks.push([x0, z0, x1, z1]);
     for (let x = x0 + 2; x < x1 - 1; x += 9) { lamps.push([x, z0 + 0.6, Math.PI]); if (!(x0 === -hx && z0 === -hz && Math.abs(x) < 5)) lamps.push([x, z1 - 0.6, 0]); } // sin farola delante del rótulo del complejo
     for (let z = z0 + 2; z < z1 - 1; z += 9) { lamps.push([x0 + 0.6, z, -Math.PI / 2]); lamps.push([x1 - 0.6, z, Math.PI / 2]); }
@@ -249,13 +249,14 @@ export function buildCity({ C, board, podium, tiles, small }) {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     const dist = Math.hypot(cx, cz * 1.3);
     const near = dist < 60;
-    const inset = 1.6, gap = 1.6;
+    const inset = 2, gap = 2; // la acera visible mide baldosas enteras
     const W = x1 - x0 - inset * 2, D = z1 - z0 - inset * 2;
     const mode = r();
     const parts = mode < 0.3 ? [[0, 0, 1, 1]] : mode < 0.7 ? (W > D ? [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]] : [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]]) : [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
     parts.forEach(([u, v, su, sv]) => {
-      const bx = x0 + inset + u * W + (u > 0 ? gap / 2 : 0), bz = z0 + inset + v * D + (v > 0 ? gap / 2 : 0);
-      const bw = su * W - (su < 1 ? gap / 2 : 0), bd = sv * D - (sv < 1 ? gap / 2 : 0);
+      const sx = Math.round(W / 2), sz = Math.round(D / 2); // cortes en unidades enteras: los pasos entre edificios también
+      const bx = x0 + inset + (u > 0 ? sx + gap / 2 : 0), bz = z0 + inset + (v > 0 ? sz + gap / 2 : 0);
+      const bw = su < 1 ? (u > 0 ? W - sx - gap / 2 : sx - gap / 2) : W, bd = sv < 1 ? (v > 0 ? D - sz - gap / 2 : sz - gap / 2) : D;
       const floors = Math.max(2, Math.round(near ? 3 + r() * 9 : 6 + Math.min(1, dist / 120) * 30 * (0.4 + r())));
       const f = facades[Math.floor(r() * facades.length)];
       const kinds = ['rect', 'L', 'chamfer', 'U', 'step', 'L', 'chamfer'];
@@ -310,10 +311,18 @@ export function buildCity({ C, board, podium, tiles, small }) {
   if (podium) {
     // Las plantas bajas siguen el contorno del tablero, con sus escalones y su muesca
     const { outline, height: ph, front: pz } = podium;
-    const poly = orient(outline);
+    // Se parte el tramo de la entrada en x = ±3 (límite de ventana) para apagar solo lo que rodea la puerta
+    const poly = [];
+    orient(outline).forEach((a, k, arr) => {
+      const b = arr[(k + 1) % arr.length];
+      poly.push(a);
+      if (Math.abs(a[1] - pz) < 0.01 && Math.abs(b[1] - pz) < 0.01) {
+        [-3, 3].filter((x) => (x - a[0]) * (x - b[0]) < 0).sort((p0, p1) => (p0 - a[0]) * Math.sign(b[0] - a[0]) - (p1 - a[0]) * Math.sign(b[0] - a[0])).forEach((x) => poly.push([x, pz]));
+      }
+    });
     // El tramo de fachada de la entrada, entre los dos salientes, va con las luces apagadas:
     // el rótulo y la marquesina se leen limpios
-    const atDoor = ([ax, az], [bx, bz]) => Math.abs(az - pz) < 0.01 && Math.abs(bz - pz) < 0.01 && Math.max(Math.abs(ax), Math.abs(bx)) < 10;
+    const atDoor = ([ax, az], [bx, bz]) => Math.abs(az - pz) < 0.01 && Math.abs(bz - pz) < 0.01 && Math.max(Math.abs(ax), Math.abs(bx)) <= 3.01;
     facades[1].prism(poly, 0, ph, FACADE_UV, (a, b) => !atDoor(a, b));
     darkFront.prism(poly, 0, ph, FACADE_UV, atDoor);
     roofs.cap(poly, ph - 0.005);
