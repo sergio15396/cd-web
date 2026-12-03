@@ -10,8 +10,8 @@
 
 @font-face { font-family: "Archivo"; src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 
-/* Cursores propios: flecha de neón, mano para lo que se pulsa y punto de mira sobre el tablero */
-:root { --cursor: url("../img/ui/cursor.svg") 3 2, auto; --cursor-hand: url("../img/ui/cursor-hand.svg") 3 2, pointer; --cursor-target: url("../img/ui/cursor-target.svg") 16 16, crosshair; }
+/* Cursores propios: un rombo de neón, relleno sobre lo que se pulsa, y un visor de esquinas sobre el tablero */
+:root { --cursor: url("../img/ui/cursor.svg") 12 12, auto; --cursor-hand: url("../img/ui/cursor-hand.svg") 12 12, pointer; --cursor-target: url("../img/ui/cursor-target.svg") 14 14, crosshair; }
 html { cursor: var(--cursor); }
 a, button, summary, label, select { cursor: var(--cursor-hand); }
 
@@ -179,17 +179,22 @@ html:not(.js) .picker { display: none; }
 
 /* Dados de ejemplo: ruedan solos al llegar a la sección */
 .roll-demo { display: grid; gap: var(--space-lg); justify-items: center; }
-.dice { display: flex; gap: var(--space-xl); align-items: center; justify-content: center; perspective: 900px; padding-block: var(--space-md); }
-.die3d { --s: 52px; width: var(--s); height: var(--s); }
+.dice { display: flex; gap: var(--space-xl); align-items: center; justify-content: center; perspective: 900px; padding-block: var(--space-lg) var(--space-md); }
+/* Los mismos dados de neón del juego: caras oscuras con borde cian, puntos que brillan y luz bajo el dado */
+.die3d { --s: 56px; --die: var(--color-cyan); position: relative; width: var(--s); height: var(--s); }
+.die3d::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -26%; height: 18%; border-radius: 50%; background: var(--die); filter: blur(10px); opacity: 0.35; transition: opacity var(--dur-short) var(--ease-out); }
+.die3d.is-landed::after { opacity: 0.75; }
+.die--pen { --die: var(--color-l1); }
 .cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, -22deg)) rotateY(var(--ry, 28deg)); transition: transform 1300ms cubic-bezier(0.2, 0.9, 0.25, 1); }
 .die--a .cube { --rx: -22deg; --ry: 28deg; }
 .die--b .cube { --rx: 64deg; --ry: -24deg; }
 .die--pen .cube { --rx: -30deg; --ry: -120deg; }
-.face { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 16%; gap: 6%; border-radius: 12%; background: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink-2); backface-visibility: hidden; }
-.die--pen .face { background: var(--color-l1); }
+.face { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 17%; gap: 7%; border-radius: 14%; backface-visibility: hidden; background: linear-gradient(135deg, transparent 46%, color-mix(in oklab, var(--die) 18%, transparent) 47% 49%, transparent 50%), radial-gradient(circle at 30% 25%, var(--color-paper-3), var(--color-paper) 75%); box-shadow: inset 0 0 0 2px var(--die), inset 0 0 14px color-mix(in oklab, var(--die) 45%, transparent); }
 .face i, .face b { display: block; border-radius: 50%; }
-.face b { background: var(--color-paper); }
-.die--pen .face b { background: var(--color-accent-ink); }
+.face b { background: var(--die); box-shadow: 0 0 8px var(--die); }
+.f1 b { border-radius: 30%; transform: rotate(45deg) scale(1.25); }
+.is-landed .face b { animation: pip 900ms var(--ease-out); }
+@keyframes pip { 0% { background: var(--color-ink); box-shadow: 0 0 22px var(--die); } 100% { background: var(--die); } }
 .f1 { transform: translateZ(calc(var(--s) / 2)); }
 .f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
 .f2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
@@ -437,6 +442,7 @@ html:not(.js) .rules__tabs { display: none; }
   html { scroll-behavior: auto; }
   [data-tilt] { transform: none; }
   .cube { transition: none; }
+  .is-landed .face b { animation: none; }
   .js .rules__panel:not([hidden]) > * { animation: none; }
   .js .monster.is-dealing .flip { transform: none; opacity: 1; }
   .will-reveal { opacity: 1; transform: none; }

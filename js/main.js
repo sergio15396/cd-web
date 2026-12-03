@@ -177,13 +177,17 @@ setPin();
 
 /* ---------- Tirada de ejemplo: el visitante lanza los dados contra Oracle ---------- */
 const FACE = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+// Igual que en el juego: el dado salta, gira y al caer se enciende la cara que ha salido
 function throwDie(el, v) {
   const n = (Number(el.dataset.turns) || 0) + 2;
   el.dataset.turns = n;
   const [x, y] = FACE[v];
   const cube = el.querySelector('.cube');
+  el.classList.remove('is-landed');
   cube.style.setProperty('--rx', `${x - 16 + 360 * n}deg`);
   cube.style.setProperty('--ry', `${y + 22 + 360 * n}deg`);
+  if (!reduceMotion()) el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-70px) scale(1.12)', offset: 0.35 }, { transform: 'translateY(0) scale(.95)', offset: 0.7 }, { transform: 'translateY(-12px)', offset: 0.83 }, { transform: 'translateY(0)' }], { duration: 1300, easing: 'ease-out' });
+  setTimeout(() => el.classList.add('is-landed'), reduceMotion() ? 0 : 1250);
 }
 const demo = document.querySelector('.roll-demo');
 if (demo) {
