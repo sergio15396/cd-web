@@ -136,7 +136,6 @@ function init() {
   rects.push([X0 + L, Z0 - 1, Rt - L, 1.06], [X0 + 1.05, Z0 + B - 0.01, 18.95, 28 - B + 0.01], [X0 + 32, Z0 + B - 0.01, 5, 28 - B + 0.01]);
   const OUTLINE = [[L, -1], [Rt, -1], [Rt, 11.95], [46.95, 11.95], [46.95, 13.05], [Rt, 13.05], [Rt, B], [37, B], [37, 28], [32, 28], [32, B], [20, B], [20, 28], [1.05, 28], [1.05, 25.95], [L, 25.95]]
     .map(([i, j]) => [X0 + i, Z0 + j]);
-    .map(([i, j]) => [X0 + i, Z0 + j]);
   const sides = { pos: [], nrm: [], uv: [], idx: [] }, tops = { pos: [], nrm: [], uv: [], idx: [] };
   const quad = (b, pts, n, uvs) => {
     const o = b.pos.length / 3;
