@@ -114,6 +114,22 @@ function init() {
   const rects = WALL_RECTS.map(([x, y, w, h]) => [X0 + x * R, Z0 + y * R, w * R, h * R]);
   // Contorno del tablero original: una franja arriba, dos salientes abajo y la muesca del lado derecho
   // (la muesca ya es un hueco en el muro de la imagen). Mismas casillas que la imagen, sin marco añadido.
+  // La imagen original dibuja un trozo de muro sobre una entrada (la sala de nivel 4 junto al pasillo de
+  // la fila 16): se recorta para que la puerta quede abierta, como en el juego.
+  {
+    const hole = [X0 + 29 - 0.15, Z0 + 16.1, 0.3, 0.8];
+    const keep = [];
+    rects.forEach(([x, z, w, d]) => {
+      const [hx, hz, hw, hd] = hole;
+      if (hx >= x + w || hx + hw <= x || hz >= z + d || hz + hd <= z) { keep.push([x, z, w, d]); return; }
+      if (hz > z) keep.push([x, z, w, hz - z]);
+      if (hz + hd < z + d) keep.push([x, hz + hd, w, z + d - hz - hd]);
+      const m0 = Math.max(z, hz), m1 = Math.min(z + d, hz + hd);
+      if (hx > x) keep.push([x, m0, hx - x, m1 - m0]);
+      if (hx + hw < x + w) keep.push([hx + hw, m0, x + w - hx - hw, m1 - m0]);
+    });
+    rects.length = 0; rects.push(...keep);
+  }
   // Contorno exacto del tablero original, en casillas: los muros de la imagen van de 0,05 a 47,95 y
   // terminan abajo en 26,95; la franja superior, los dos salientes y la muesca derecha siguen el dibujo.
   const L = 0.05, Rt = 47.95, B = 26.95;

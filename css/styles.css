@@ -35,20 +35,26 @@ ul { margin: 0; padding: 0; }
 .skip:focus-visible { top: var(--space-md); }
 
 /* ---------- Botones y enlaces ---------- */
+/* Botón principal: placa oscura con borde de neón cian y esquinas marcadas, luz al pasar por encima */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
-  min-height: 48px; padding: 0 var(--space-lg); border: 2px solid var(--color-accent); border-radius: var(--radius-control);
-  background: var(--color-accent); color: var(--color-accent-ink);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 48px; padding: 0 var(--space-lg); border: 1px solid color-mix(in oklab, var(--color-accent) 55%, transparent); border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--color-accent) 13%, var(--color-paper));
+  color: var(--color-ink); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-accent) 30%, transparent);
   font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); text-decoration: none; cursor: pointer;
-  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
-.btn:hover { background: color-mix(in oklab, var(--color-accent) 70%, var(--color-ink)); border-color: color-mix(in oklab, var(--color-accent) 70%, var(--color-ink)); transform: translateY(-1px); }
+.btn:hover { border-color: var(--color-accent); color: var(--color-ink); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-accent) 45%, transparent), inset 0 0 18px color-mix(in oklab, var(--color-accent) 22%, transparent); transform: translateY(-1px); }
 .btn:active { transform: translateY(1px); }
+.btn::before, .btn::after { content: ""; position: absolute; width: 12px; height: 12px; border: 0 solid var(--color-accent); pointer-events: none; }
+.btn::before { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: var(--radius-control); }
+.btn::after { right: -1px; bottom: -1px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: var(--radius-control); }
+.btn--quiet::before, .btn--quiet::after { display: none; }
 .btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; transition: none; }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
 .btn--big { min-height: 52px; padding: 0 var(--space-xl); font-size: var(--text-lg); }
-.btn--quiet { min-height: 40px; padding: 0 var(--space-md); background: transparent; color: var(--color-ink); border-color: var(--color-rule); }
-.btn--quiet:hover { background: var(--color-paper-3); border-color: var(--color-muted); }
+.btn--quiet { min-height: 40px; padding: 0 var(--space-md); background: transparent; box-shadow: none; color: var(--color-ink); border-color: var(--color-rule); }
+.btn--quiet:hover { background: var(--color-paper-3); border-color: var(--color-muted); box-shadow: none; }
 .btn--block { width: 100%; }
 .textlink { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .textlink:hover { text-decoration-color: var(--color-ink); }
