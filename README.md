@@ -10,7 +10,7 @@ Rediseño de [cyberdungeon-web](https://github.com/sergio15396/cyberdungeon-web)
 - **Operativos:** selector con el arte de cada personaje, sus medidores de movimiento y objetivo, y su habilidad.
 - **Combate:** cómo se resuelve una tirada en cuatro pasos, con la carta de Oracle (nivel 4, pide un 9 al Runner), dados 3D que el visitante lanza con un botón y la tabla de penalización.
 - **Monstruos:** los 24 monstruos por nivel, con el código del mazo (M-01…M-06) en su color; las cartas se dan la vuelta al elegir nivel y al pulsarlas.
-- **Reglas:** movimiento, tesoros, salas, tablero, interfaz y multijugador.
+- **Reglas:** movimiento, tesoros, salas, tablero, interfaz y multijugador, al día con las reglas de [cd-game](https://github.com/sergio15396/cd-game) (emboscadas, botín y salida dorada, salas comunes, chat y stickers).
 
 - **Movimiento:** indicador de progreso tipo ascensor, operativos que cambian con el scroll, titulares que se decodifican, una losa de color que viaja de izquierda a derecha con cada operativo y cartas que se reparten.
 

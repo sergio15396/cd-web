@@ -97,7 +97,7 @@
         </div>
         <div class="stop stop--last">
           <h2>Gánale y la sala es tuya</h2>
-          <p>Te llevas un tesoro y la sala queda limpia. Si pierdes, la carta queda a la vista del siguiente.</p>
+          <p>Te llevas su tesoro y los créditos que otros dejaron al caer en ella, y la sala queda limpia. Si pierdes, la carta queda a la vista del siguiente.</p>
           <a class="textlink" href="#combate">Cómo se combate</a>
         </div>
       </div>
@@ -187,7 +187,7 @@
             <li><span class="steps__n">01</span><h3>Busca tu cifra</h3><p>En la carta, la de tu color.</p></li>
             <li><span class="steps__n">02</span><h3>Lanza dos dados</h3><p>Suma tus bonificadores de tesoro.</p></li>
             <li><span class="steps__n">03</span><h3>Iguala o supera</h3><p>Tesoro para ti y sala limpia.</p></li>
-            <li><span class="steps__n">04</span><h3>Si te quedas corto</h3><p>Dado de penalización y retrocedes una casilla.</p></li>
+            <li><span class="steps__n">04</span><h3>Si te quedas corto</h3><p>Dado de penalización y vuelves a la casilla desde la que entraste.</p></li>
           </ol>
           <div class="penalty-col">
             <h3 class="penalty__title" id="penalty-title">Penalización por derrota</h3>
@@ -199,15 +199,15 @@
               <tr><td class="num">6</td><td>Sin efecto, escapas</td><td>0 créditos</td></tr>
             </tbody>
           </table>
-          <p class="note">La carta queda revelada: otro jugador puede vencerla y llevarse el botín.</p>
+          <p class="note">Los créditos perdidos se quedan en la sala y la carta queda revelada: quien venza al monstruo se los lleva junto al tesoro.</p>
           </div>
         </div>
       </div>
 
       <div class="container pvp">
         <div class="pvp__text">
-          <h2 data-decode>En los pasillos, jugador contra jugador</h2>
-          <p>Si dos jugadores coinciden en un pasillo, ambos lanzan dos dados. Gana el mayor; si empatan, se vuelve a tirar.</p>
+          <h2 data-decode>Emboscadas en los pasillos</h2>
+          <p>Si terminas en la misma casilla de pasillo que otro jugador, puedes emboscarle: cada uno lanza dos dados y suma sus bonificadores. Gana el mayor; si empatan, se vuelve a tirar. En el Main Hall también se puede, cuando todos han salido de él al menos una vez. A la misma víctima no se la puede volver a emboscar hasta pasados tres turnos propios.</p>
         </div>
         <dl class="pvp__stakes">
           <div class="stake stake--win"><dt>Ganador</dt><dd><span class="stake__fig num">+25 %</span> de los créditos del rival</dd></div>
@@ -460,7 +460,7 @@
             </ul>
             <h3>Restricciones</h3>
             <ul>
-              <li>No puedes atravesar muros ni salas sin explorar</li>
+              <li>No puedes atravesar muros. Una sala sin limpiar se puede pisar (empieza el combate), pero no atravesar</li>
               <li>Los pasillos permiten tránsito libre</li>
               <li>Las entradas de las salas son los únicos puntos de acceso</li>
             </ul>
@@ -477,8 +477,15 @@
             <p>Cuando pierdes un combate contra un monstruo:</p>
             <ul>
               <li>Se lanza un dado (del 1 al 6) para determinar la penalización</li>
-              <li>Retrocedes una casilla y quedas expuesto a las puertas</li>
-              <li>Otro jugador puede entrar y llevarse el botín, o emboscarte</li>
+              <li>Pierdes el 10 % de tus créditos (1 a 3), el 5 % (4 o 5) o nada (6)</li>
+              <li>Los créditos perdidos se quedan en la sala y vuelves a la casilla desde la que entraste</li>
+              <li>Quien venza después al monstruo se lleva el tesoro y esos créditos</li>
+            </ul>
+            <h3>Botín y victoria</h3>
+            <ul>
+              <li>Cuando alguien junta los créditos de su objetivo, se avisa a todos y aparece la <strong>salida dorada</strong> en el Main Hall</li>
+              <li>Gana quien llega a esa salida con los créditos de su objetivo</li>
+              <li>Si pierdes créditos y bajas del objetivo, la salida se cierra hasta que vuelvas a juntarlos</li>
             </ul>
           </div>
           <div class="rules__panel" role="tabpanel" id="regla-salas" aria-labelledby="tab-salas" tabindex="0" hidden>
@@ -494,13 +501,18 @@
               <li><strong>Derrota contra el monstruo:</strong> la carta se revela pero sigue en la sala</li>
               <li><strong>Monstruo derrotado:</strong> la sala queda limpia y la carta desaparece</li>
             </ul>
+            <h3>Tipos de sala</h3>
+            <ul>
+              <li><strong>Salas de nivel (80):</strong> un monstruo de su nivel y una carta de tesoro</li>
+              <li><strong>Salas comunes (11):</strong> también tienen monstruo, pero no guardan tesoro</li>
+            </ul>
           </div>
           <div class="rules__panel" role="tabpanel" id="regla-tablero" aria-labelledby="tab-tablero" tabindex="0" hidden>
             <h3>Especificaciones</h3>
             <ul>
-              <li><strong>Tamaño:</strong> matriz de 50 × 30 celdas</li>
-              <li><strong>Resolución:</strong> 2000 × 1200 píxeles</li>
-              <li><strong>Casilla:</strong> 40 × 40 píxeles</li>
+              <li><strong>Tamaño:</strong> 48 × 27 casillas</li>
+              <li><strong>Salas:</strong> 80 de nivel y 11 comunes</li>
+              <li><strong>Vista:</strong> tablero en 3D, con el complejo dentro de su ciudad</li>
             </ul>
             <h3>Inicio del juego</h3>
             <ul>
@@ -512,28 +524,34 @@
           <div class="rules__panel" role="tabpanel" id="regla-interfaz" aria-labelledby="tab-interfaz" tabindex="0" hidden>
             <h3>Paneles de información</h3>
             <ul>
-              <li><strong>Personaje:</strong> tu información actual</li>
-              <li><strong>Tesoros:</strong> créditos y bonificadores</li>
-              <li><strong>Enemigos:</strong> información de los otros personajes</li>
-              <li><strong>Registro de eventos:</strong> historial de acciones</li>
+              <li><strong>Operativos:</strong> créditos, objetivo y bonificadores de cada jugador, y cuánto falta para poder volver a emboscarle</li>
+              <li><strong>Registro:</strong> historial de la partida</li>
+              <li><strong>Chat:</strong> pulsa Enter para escribir</li>
+              <li><strong>Stickers:</strong> tecla T o botón junto al chat; aparecen también como bocadillo sobre tu ficha</li>
             </ul>
             <h3>Controles de cámara</h3>
             <ul>
-              <li><strong>Zoom:</strong> botones + y − o rueda del ratón</li>
-              <li><strong>Movimiento:</strong> clic sostenido y arrastrar</li>
-              <li><strong>Recentrar:</strong> botón para centrar en tu personaje</li>
+              <li><strong>Zoom:</strong> rueda del ratón o pellizco</li>
+              <li><strong>Desplazar:</strong> clic sostenido y arrastrar</li>
+              <li><strong>Vista libre:</strong> inclina y gira el tablero con el botón derecho o con dos dedos</li>
+              <li><strong>Centrar:</strong> botón para volver a tu ficha</li>
             </ul>
           </div>
           <div class="rules__panel" role="tabpanel" id="regla-multijugador" aria-labelledby="tab-multijugador" tabindex="0" hidden>
             <h3>Sistema de sala</h3>
             <ul>
-              <li><strong>Creación:</strong> el anfitrión genera un código único</li>
+              <li><strong>Partida local:</strong> de 1 a 3 jugadores por turnos en el mismo dispositivo</li>
+              <li><strong>Creación:</strong> el anfitrión crea una sala con un código de 6 caracteres</li>
               <li><strong>Unirse:</strong> los demás introducen el código</li>
-              <li><strong>Selección:</strong> cada jugador elige un personaje distinto</li>
-              <li><strong>Inicio:</strong> solo cuando todos han elegido</li>
+              <li><strong>Selección:</strong> cada jugador elige un operativo distinto</li>
+              <li><strong>Inicio:</strong> el anfitrión empieza cuando hay al menos dos jugadores con operativo</li>
             </ul>
-            <h3>Comunicación</h3>
-            <p>Conexión en tiempo real y turnos sincronizados.</p>
+            <h3>Conexión</h3>
+            <ul>
+              <li>Un servidor hace de árbitro: tiradas y reglas se resuelven allí, en tiempo real</li>
+              <li>Si se cae la conexión o cierras la pestaña, vuelves a la partida al recargar</li>
+              <li>Si el jugador al que le toca se desconecta, su turno pasa a los 20 segundos</li>
+            </ul>
           </div>
         </div>
       </div>
